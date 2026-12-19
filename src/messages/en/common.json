@@ -175,5 +175,19 @@
   "click-map-to-place-field-pin": "Click map to place field pin",
   "data-unavailable": "DATA UNAVAILABLE",
   "topography-unavailable-note": "Elevation data could not be retrieved for this location, so terrain and drainage are not scored.",
-  "ecostress-unavailable-note": "Evaporative stress could not be computed for this location."
+  "ecostress-unavailable-note": "Evaporative stress could not be computed for this location.",
+  "switch-to-dark-theme": "Switch to dark theme",
+  "switch-to-light-theme": "Switch to light theme",
+  "chash-orbit": "Chash Orbit",
+  "welcome-find-farm": "Find your farm",
+  "welcome-find-farm-body": "Search for a place, enter coordinates, or use your phone's GPS.",
+  "welcome-outline-field": "Outline your field",
+  "welcome-outline-field-body": "Click each corner of the field on the satellite map to measure its area.",
+  "welcome-get-plan": "Get your plan",
+  "welcome-get-plan-body": "See ranked crops, a 4-year rotation, and heat and drought risks from NASA data.",
+  "send": "Send",
+  "ranked-crops-and-fit-scores": "Ranked crops and fit scores",
+  "four-year-rotation-plan": "4-year rotation plan",
+  "field-verdict": "Field verdict",
+  "in-m-months": "in {m} mo"
 }

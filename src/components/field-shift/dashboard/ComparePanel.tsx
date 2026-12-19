@@ -155,10 +155,10 @@ function SubScore({ label, value, color }: { label: string; value: number; color
   const { t, number } = useTranslation();
   return (
     <div className="flex items-center justify-between py-1.5 text-xs">
-      <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground/70">
+      <span className="text-xs text-muted-foreground/70 font-medium">
         {t(label)}
       </span>
-      <span className={cn('font-mono font-light tabular-nums', color)}>{number(value)}</span>
+      <span className={cn('font-light tabular-nums', color)}>{number(value)}</span>
     </div>
   );
 }
@@ -181,11 +181,11 @@ function YearRow({
 }) {
   const { t, number } = useTranslation();
   return (
-    <div className="flex items-center gap-3 rounded-md border border-white/5 bg-white/[0.03] px-3 py-2">
-      <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground/70">
+    <div className="flex items-center gap-3 rounded-md border border-border bg-subtle/50 px-3 py-2">
+      <span className="text-xs text-muted-foreground/70 font-medium">
         {t('Year {year}', { year })}
       </span>
-      <Sprout className="size-3.5 text-amber-300/80" />
+      <Sprout className="size-3.5 text-foreground/80" />
       <div className="flex-1">
         <div className="text-sm font-medium text-foreground">{t(crop)}</div>
         {(plantingSeason || harvestSeason) && (
@@ -198,7 +198,7 @@ function YearRow({
         )}
       </div>
       {score != null && (
-        <span className="font-mono text-sm font-light text-amber-300 tabular-nums">{number(score)}</span>
+        <span className="text-sm font-light text-foreground tabular-nums">{number(score)}</span>
       )}
     </div>
   );
@@ -218,14 +218,14 @@ function EditableYearRow({
 }) {
   const { t } = useTranslation();
   const fieldCls =
-    'flex-1 min-w-[110px] bg-white/[0.03] border border-white/10 rounded-md px-2 py-1.5 text-xs text-foreground placeholder-text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-amber-400';
+    'flex-1 min-w-[110px] bg-subtle/50 border border-border rounded-md px-2 py-1.5 text-xs text-foreground placeholder-text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-foreground/20';
 
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-md border border-white/10 bg-white/[0.03] px-3 py-2">
-      <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground/70 shrink-0">
+    <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-subtle/50 px-3 py-2">
+      <span className="text-xs text-muted-foreground/70 shrink-0 font-medium">
         {t('Year {year}', { year })}
       </span>
-      <Sprout className="size-3.5 text-amber-300/80 shrink-0" />
+      <Sprout className="size-3.5 text-foreground/80 shrink-0" />
       <select
         value={value.crop}
         onChange={e => onChange({ crop: e.target.value })}
@@ -264,7 +264,7 @@ function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: 
   const { t, number } = useTranslation();
   if (!active || !payload || !payload.length) return null;
   return (
-    <div className="rounded-md border border-white/10 bg-black/80 px-2 py-1.5 font-mono text-xs text-foreground backdrop-blur">
+    <div className="rounded-md border border-border bg-background/95 px-2 py-1.5 tabular-nums text-xs text-foreground backdrop-blur">
       <div className="text-muted-foreground/80">{label ? t(label) : ''}</div>
       {payload.map((p, i) => (
         <div key={i} className="flex items-center gap-1.5">
@@ -394,7 +394,7 @@ export function ComparePanel({
   return (
     <div className="space-y-6">
       {/* View Mode Toggle Bar */}
-      <div className="flex flex-col gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-1.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2 rounded-xl border border-border bg-subtle/50 p-1.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex gap-1.5">
           <Button
             size="sm"
@@ -403,11 +403,11 @@ export function ComparePanel({
             className={cn(
               'h-8 px-3.5 text-xs font-medium',
               viewMode === 'atmosphere'
-                ? 'border border-amber-400/40 bg-amber-400/20 text-amber-200 shadow-sm'
-                : 'text-muted-foreground hover:bg-white/5 hover:text-foreground'
+                ? 'border border-foreground bg-subtle text-foreground shadow-sm'
+                : 'text-muted-foreground hover:bg-subtle/50 hover:text-foreground'
             )}
           >
-            <Thermometer className="mr-1.5 size-3.5 text-amber-300" />
+            <Thermometer className="mr-1.5 size-3.5 text-foreground" />
             {t('Crop vs NASA Atmosphere')}
           </Button>
 
@@ -418,16 +418,16 @@ export function ComparePanel({
             className={cn(
               'h-8 px-3.5 text-xs font-medium',
               viewMode === 'rotation'
-                ? 'border border-amber-400/40 bg-amber-400/20 text-amber-200 shadow-sm'
-                : 'text-muted-foreground hover:bg-white/5 hover:text-foreground'
+                ? 'border border-foreground bg-subtle text-foreground shadow-sm'
+                : 'text-muted-foreground hover:bg-subtle/50 hover:text-foreground'
             )}
           >
-            <Calendar className="mr-1.5 size-3.5 text-amber-300" />
+            <Calendar className="mr-1.5 size-3.5 text-foreground" />
             {t('4-Year Rotation Strategy')}
           </Button>
         </div>
 
-        <span className="hidden pr-3 font-mono text-xs uppercase tracking-widest text-muted-foreground/60 sm:inline">
+        <span className="hidden pr-3 text-xs text-muted-foreground/60 sm:inline font-medium">
           {viewMode === 'atmosphere' ? t('Single & Multi-Crop Evaluation') : t('Long-term Agronomic Cycle')}
         </span>
       </div>
@@ -436,8 +436,8 @@ export function ComparePanel({
         <CropAtmosphereComparison analysis={analysis} />
       ) : (
         <div className="space-y-4">
-          <Card className="border-white/10 bg-card/50 p-4 sm:p-6">
-            <h2 className="text-xl font-light text-foreground sm:text-2xl">{t('Compare rotations')}</h2>
+          <Card className="border-border bg-card/50 p-4 sm:p-6">
+            <h2 className="text-xl font-semibold text-foreground sm:text-2xl">{t('Compare rotations')}</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {t('See how the Chash Orbit recommended rotation outperforms the current rotation.')}
             </p>
@@ -446,9 +446,9 @@ export function ComparePanel({
           {/* Side-by-side cards */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* Current rotation */}
-            <Card className="border-white/10 bg-card/50 p-4 sm:p-6">
+            <Card className="border-border bg-card/50 p-4 sm:p-6">
               <div className="mb-3 flex items-center justify-between">
-                <span className="font-mono text-xs uppercase tracking-widest text-rose-200/80">
+                <span className="text-xs text-rose-200/80 font-medium">
                   {t('Current rotation')}
                 </span>
                 <Badge variant="outline" className="border-rose-400/30 bg-rose-400/10 text-rose-200">
@@ -460,16 +460,16 @@ export function ComparePanel({
                   <YearRow key={y.year} year={y.year} crop={y.crop} />
                 ))}
               </div>
-              <div className="mt-4 border-t border-white/10 pt-2">
+              <div className="mt-4 border-t border-border pt-2">
                 <SubScore label="Soil" value={currentScores.soil} color="text-emerald-300/80" />
                 <SubScore label="Water" value={currentScores.water} color="text-cyan-300/80" />
-                <SubScore label="Climate" value={currentScores.climate} color="text-amber-300/80" />
+                <SubScore label="Climate" value={currentScores.climate} color="text-foreground/80" />
                 <SubScore label="Income" value={currentScores.income} color="text-violet-300/80" />
-                <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-2">
-                  <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground/80">
+                <div className="mt-2 flex items-center justify-between border-t border-border pt-2">
+                  <span className="text-xs text-muted-foreground/80 font-medium">
                     {t('Overall')}
                   </span>
-                  <span className="font-mono text-2xl font-light text-rose-200/90 tabular-nums">
+                  <span className="text-2xl font-medium text-rose-200/90 tabular-nums">
                     {number(currentScores.overall)}
                   </span>
                 </div>
@@ -477,13 +477,13 @@ export function ComparePanel({
             </Card>
 
             {/* Chash Orbit plan */}
-            <Card className="border-amber-400/30 bg-amber-400/[0.04] p-4 sm:p-6">
+            <Card className="border-border-strong bg-subtle/60 p-4 sm:p-6">
               <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div className="flex items-center justify-between w-full sm:w-auto">
-                  <span className="font-mono text-xs uppercase tracking-widest text-amber-200/80">
+                  <span className="text-xs text-foreground/80 font-medium">
                     {t('Chash Orbit plan')}
                   </span>
-                  <Badge variant="outline" className="border-amber-400/40 bg-amber-400/10 text-amber-200">
+                  <Badge variant="outline" className="border-foreground bg-subtle text-foreground">
                     {t(plan.name)}
                   </Badge>
                 </div>
@@ -520,7 +520,7 @@ export function ComparePanel({
               </div>
 
               {isChanged && !editMode && (
-                <p className="mt-1 text-xs text-amber-300/80">
+                <p className="mt-1 text-xs text-foreground/80">
                   {t('Rotation customized — scores estimated from edit')}
                 </p>
               )}
@@ -548,16 +548,16 @@ export function ComparePanel({
                 ))}
               </div>
 
-              <div className="mt-4 border-t border-amber-400/20 pt-2">
+              <div className="mt-4 border-t border-border pt-2">
                 <SubScore label="Soil" value={resolvedScores.soil} color="text-emerald-300" />
                 <SubScore label="Water" value={resolvedScores.water} color="text-cyan-300" />
-                <SubScore label="Climate" value={resolvedScores.climate} color="text-amber-300" />
+                <SubScore label="Climate" value={resolvedScores.climate} color="text-foreground" />
                 <SubScore label="Income" value={resolvedScores.income} color="text-violet-300" />
-                <div className="mt-2 flex items-center justify-between border-t border-amber-400/20 pt-2">
-                  <span className="font-mono text-xs uppercase tracking-widest text-amber-200/80">
+                <div className="mt-2 flex items-center justify-between border-t border-border pt-2">
+                  <span className="text-xs text-foreground/80 font-medium">
                     {t('Overall')}
                   </span>
-                  <span className={cn('font-mono text-2xl font-light tabular-nums', 'text-amber-300')}>
+                  <span className={cn('text-2xl font-medium tabular-nums', 'text-foreground')}>
                     {number(resolvedScores.overall)}
                   </span>
                 </div>
@@ -571,16 +571,16 @@ export function ComparePanel({
           </div>
 
           {/* Delta highlight */}
-          <Card className="border-white/10 bg-card/50 p-4 sm:p-6">
+          <Card className="border-border bg-card/50 p-4 sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground/70">
+                <div className="text-xs text-muted-foreground/70 font-medium">
                   {t('Overall rotation advantage')}
                 </div>
                 <div className="mt-1 flex items-baseline gap-2">
                   <span
                     className={cn(
-                      'font-mono text-3xl font-light tabular-nums',
+                      ' text-3xl font-medium tabular-nums',
                       delta >= 0 ? 'text-emerald-300' : 'text-rose-300',
                     )}
                   >
@@ -596,20 +596,20 @@ export function ComparePanel({
           </Card>
 
           {/* Sub-score comparison chart */}
-          <Card className="border-white/10 bg-card/50 p-4 sm:p-6">
-            <h3 className="mb-4 font-mono text-xs uppercase tracking-widest text-muted-foreground/70">
+          <Card className="border-border bg-card/50 p-4 sm:p-6">
+            <h3 className="mb-4 text-xs text-muted-foreground/70 font-medium">
               {t('Sub-score comparison')}
             </h3>
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                  <XAxis dataKey="dimension" stroke="#888" fontSize={11} tickLine={false} />
-                  <YAxis stroke="#888" fontSize={11} domain={[0, 100]} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis dataKey="dimension" stroke="var(--muted-foreground)" fontSize={11} tickLine={false} />
+                  <YAxis stroke="var(--muted-foreground)" fontSize={11} domain={[0, 100]} tickLine={false} />
                   <Tooltip content={<ChartTooltip />} />
                   <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                  <Bar dataKey="Current" fill="#f43f5e" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="Chash Orbit" fill="#fbbf24" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="Current" fill="var(--chart-5)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="Chash Orbit" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

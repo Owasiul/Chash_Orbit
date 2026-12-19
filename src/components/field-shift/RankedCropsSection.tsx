@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { FullAnalysis } from "@/lib/store";
 import { useTranslation } from "@/lib/locale";
+import { Term } from "@/components/ui/term";
 import { getCropByName } from "@/lib/crops";
 
 function SubFitPill({ label, score, icon }: { label: string; score: number; icon: React.ReactNode }) {
@@ -15,11 +16,11 @@ function SubFitPill({ label, score, icon }: { label: string; score: number; icon
     score >= 75
       ? "text-emerald-300 border-emerald-400/30 bg-emerald-400/10"
       : score >= 50
-        ? "text-amber-300 border-amber-400/30 bg-amber-400/10"
+        ? "text-foreground border-border-strong bg-subtle"
         : "text-rose-300 border-rose-400/30 bg-rose-400/10";
 
   return (
-    <div className={cn("flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-xs", color)}>
+    <div className={cn("flex items-center gap-1.5 rounded-full border px-2 py-0.5 tabular-nums text-xs", color)}>
       {React.cloneElement(icon as React.ReactElement<{ className?: string }>, { className: "size-2.5 shrink-0" })}
       <span>{t(label)}</span>
       <span className="font-semibold">{number(score)}</span>
@@ -49,10 +50,10 @@ export function RankedCropsSection({ analysis }: { analysis: FullAnalysis }) {
       : "Demo grid";
 
   const confidenceNote = isLiveQuality
-    ? "high-confidence-note"
+    ? "dashboard.high-confidence-note"
     : isDerivedQuality
-      ? "calibrated-confidence-note"
-      : "demo-confidence-note";
+      ? "dashboard.calibrated-confidence-note"
+      : "dashboard.demo-confidence-note";
 
   // Use compatibility items (which contain the 4 detailed sub-scores) or recommendations
   const rankedItems = React.useMemo(() => {
@@ -76,13 +77,13 @@ export function RankedCropsSection({ analysis }: { analysis: FullAnalysis }) {
   }, [cropCompatibility, recommendations]);
 
   return (
-    <Card className="border-white/10 bg-card/50 p-4 sm:p-6 space-y-4">
+    <Card className="border-border bg-card/50 p-4 sm:p-6 space-y-4">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-amber-300">
-          <Sprout className="size-3.5 text-amber-400" />
-          <span>{t("RANKED CROPS & FIT SCORES")}</span>
+        <div className="flex items-center gap-2 text-xs text-foreground font-medium">
+          <Sprout className="size-3.5 text-foreground" />
+          <span>{t("Ranked crops and fit scores")}</span>
         </div>
-        <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground/60">
+        <span className="text-xs text-muted-foreground/60 font-medium">
           {t("Weighted by your priorities")}
         </span>
       </div>
@@ -101,20 +102,20 @@ export function RankedCropsSection({ analysis }: { analysis: FullAnalysis }) {
               className={cn(
                 "rounded-lg border p-3.5 transition-colors",
                 isTop
-                  ? "border-amber-400/40 bg-amber-400/[0.04]"
-                  : "border-white/5 bg-white/[0.02] hover:bg-white/[0.04]"
+                  ? "border-foreground bg-subtle/60"
+                  : "border-border bg-subtle/50 hover:bg-subtle/50"
               )}
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="flex size-6 items-center justify-center rounded-full bg-white/5 font-mono text-xs font-semibold text-amber-300">
+                  <span className="flex size-6 items-center justify-center rounded-full bg-subtle/50 tabular-nums text-xs font-semibold text-foreground">
                     {idx + 1}
                   </span>
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="text-base font-medium text-foreground">{t(c.crop)}</span>
                       {isTop && (
-                        <Badge variant="outline" className="border-amber-400/50 bg-amber-400/15 text-xs text-amber-200">
+                        <Badge variant="outline" className="border-foreground bg-subtle text-xs text-foreground">
                           {t("Top Fit")}
                         </Badge>
                       )}
@@ -123,12 +124,12 @@ export function RankedCropsSection({ analysis }: { analysis: FullAnalysis }) {
                           {t("Plantable now")}
                         </Badge>
                       ) : c.monthsUntilPlant > 0 ? (
-                        <span className="text-xs text-muted-foreground font-mono">
+                        <span className="text-xs text-muted-foreground tabular-nums">
                           {t("in {m} mo", { m: c.monthsUntilPlant })}
                         </span>
                       ) : null}
                     </div>
-                    <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground font-mono">
+                    <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
                       <span>{t("Plant:")} {t(c.plantingSeason)}</span>
                       <span>·</span>
                       <span>{t("Harvest:")} {t(c.harvestSeason)}</span>
@@ -138,23 +139,23 @@ export function RankedCropsSection({ analysis }: { analysis: FullAnalysis }) {
 
                 {/* Overall Score */}
                 <div className="text-right">
-                  <div className="font-mono text-2xl font-light text-amber-300 tabular-nums leading-none">
+                  <div className="text-2xl font-medium text-foreground tabular-nums leading-none">
                     {number(c.overallFit)}
                   </div>
-                  <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground mt-0.5">
-                    {t("Fit Score")}
+                  <div className="text-xs text-muted-foreground mt-0.5 font-medium">
+                    <Term id="fit-score" align="end">{t("Fit Score")}</Term>
                   </div>
                   {(() => {
                     const rec = recommendations.find((r) => r.crop === c.crop);
                     const range = rec?.range;
                     return range ? (
                       <>
-                        <div className="font-mono text-xs text-muted-foreground tabular-nums" title={t("Score range if each priority weight changes by 10 points")}>
+                        <div className="text-xs text-muted-foreground tabular-nums" title={t("Score range if each priority weight changes by 10 points")}>
                           {range[0]}–{range[1]}
                         </div>
                         {rec?.confidence && (
-                          <div className="font-mono text-xs text-muted-foreground" title={t("Confidence reflects which inputs were measured and which were estimated")}>
-                            {t("Confidence")}: {t(rec.confidence)}
+                          <div className="tabular-nums text-xs text-muted-foreground" title={t("Confidence reflects which inputs were measured and which were estimated")}>
+                            <Term id="confidence" align="end">{t("Confidence")}</Term>: {t(rec.confidence)}
                           </div>
                         )}
                       </>
@@ -173,11 +174,11 @@ export function RankedCropsSection({ analysis }: { analysis: FullAnalysis }) {
 
               {/* Why this score bullet points */}
               {c.reasons && c.reasons.length > 0 && (
-                <div className="mt-2.5 border-t border-white/5 pt-2">
+                <div className="mt-2.5 border-t border-border pt-2">
                   <ul className="space-y-1">
                     {c.reasons.slice(0, 3).map((r, rIdx) => (
                       <li key={rIdx} className="flex items-start gap-1.5 text-xs text-foreground/80">
-                        <span className="mt-1 size-1 shrink-0 rounded-full bg-amber-400/80" />
+                        <span className="mt-1 size-1 shrink-0 rounded-full bg-subtle" />
                         <span>{t(r)}</span>
                       </li>
                     ))}
@@ -186,7 +187,7 @@ export function RankedCropsSection({ analysis }: { analysis: FullAnalysis }) {
               )}
 
               {/* Data-quality indicator & confidence note per recommendation */}
-              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-2 font-mono text-xs">
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 tabular-nums text-xs">
                 <div className="flex flex-wrap items-center gap-1.5 text-muted-foreground/80">
                   <span
                     className={cn(
@@ -195,7 +196,7 @@ export function RankedCropsSection({ analysis }: { analysis: FullAnalysis }) {
                         ? "bg-emerald-400"
                         : isDerivedQuality
                           ? "bg-cyan-400"
-                          : "bg-amber-400"
+                          : "bg-primary"
                     )}
                   />
                   <span>{t("data-quality")}</span>
@@ -205,7 +206,7 @@ export function RankedCropsSection({ analysis }: { analysis: FullAnalysis }) {
                     <>
                       <span className="text-muted-foreground/40">·</span>
                       <span className="text-muted-foreground/70" title={cropSpec.sourceCitation}>
-                        {t("crop-source")} <strong className="text-amber-300/90">{cropSpec.source}</strong>
+                        {t("crop-source")} <strong className="text-foreground/90">{cropSpec.source}</strong>
                       </span>
                     </>
                   )}

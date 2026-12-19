@@ -7,6 +7,11 @@ const dashboard = readFileSync(
   join(process.cwd(), 'src/components/field-shift/SinglePageDashboard.tsx'),
   'utf8',
 );
+// The crop health link lives in the header menu used by the dashboard.
+const headerMenu = readFileSync(
+  join(process.cwd(), 'src/components/field-shift/HeaderMenu.tsx'),
+  'utf8',
+);
 const signals = readFileSync(
   join(process.cwd(), 'src/components/field-shift/dashboard/SignalsPanel.tsx'),
   'utf8',
@@ -26,7 +31,8 @@ test('single-page dashboard exposes NASA, crop workspace, compare, and crop heal
   assert.match(dashboard, /<SignalsPanel analysis=\{analysis\} \/>/);
   assert.match(dashboard, /<CropWorkspace analysis=\{analysis\} \/>/);
   assert.match(dashboard, /<ComparePanel analysis=\{analysis\} \/>/);
-  assert.match(dashboard, /href="\/crop-health"/);
+  assert.match(dashboard, /<HeaderMenu/);
+  assert.match(headerMenu, /href="\/crop-health"/);
 });
 
 test('signals panel explains the climate metrics and their spatial resolution', () => {

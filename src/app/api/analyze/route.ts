@@ -15,6 +15,7 @@ const requestSchema = z.object({
   mimeType: z.string().optional(),
   cropHint: z.string().max(100).optional(),
   notes: z.string().max(1000).optional(),
+  locale: z.enum(["en", "bn-BD"]).optional(),
 });
 
 const responseSchema = z.object({
@@ -43,7 +44,7 @@ export async function POST(req: Request) {
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid request" }, { status: 400 });
     }
-    const { imageBase64, mimeType, cropHint, notes } = parsed.data;
+    const { imageBase64, mimeType, cropHint, notes, locale } = parsed.data;
 
     const dataUriMatch = imageBase64.match(/^data:([^;]+);base64,/i);
     const imageData = imageBase64.replace(/^data:[^;]+;base64,/i, "");
@@ -54,7 +55,11 @@ export async function POST(req: Request) {
     const prompt = `Analyze this crop image.
 Context:
 - Crop hint: ${cropHint || "Unknown"}
-- Farmer's notes: ${notes || "None provided"}`;
+- Farmer's notes: ${notes || "None provided"}${
+      locale === "bn-BD"
+        ? "\nWrite every text field (disease name, symptoms, remedies, tips) in simple Bengali (বাংলা) that a farmer can understand. Keep the JSON keys and severityLevel values in English."
+        : "\nUse simple words a farmer can understand."
+    }`;
 
 // Generate structured diagnosis using vision model.
     const { output: diagnosis } = await generateText({

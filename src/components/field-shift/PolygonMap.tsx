@@ -525,7 +525,7 @@ export function PolygonMap({
       if (coordsCount >= 3) {
         (polyMode as unknown as { close(): void }).close();
       } else {
-        alert(t('Please click at least 3 points on the satellite map to outline your field boundary.'));
+        alert(t('Tap at least 3 corners on the map to outline your field.'));
       }
     } catch (e) {
       console.warn('[PolygonMap] handleFinishDraw error:', e);
@@ -628,7 +628,7 @@ export function PolygonMap({
   return (
     <div
       className={cn(
-        'polygon-map relative isolate w-full max-w-full overflow-hidden rounded-2xl border border-white/10 bg-slate-950',
+        'polygon-map relative isolate w-full max-w-full overflow-hidden rounded-xl bg-subtle',
         className,
       )}
       style={{ height }}
@@ -655,27 +655,27 @@ export function PolygonMap({
 
       {/* WebGL2 Hardware Acceleration Offline Fallback */}
       {webglError && (
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-slate-950/95 p-6 text-center backdrop-blur-sm">
-          <div className="flex size-12 items-center justify-center rounded-2xl border border-amber-400/30 bg-amber-400/10 text-amber-300 mb-3 shadow-[0_0_20px_rgba(251,191,36,0.15)]">
-            <Globe2 className="size-6 text-amber-400" />
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-background/95 p-6 text-center backdrop-blur-sm">
+          <div className="flex size-12 items-center justify-center rounded-full bg-subtle text-foreground mb-3">
+            <Globe2 className="size-6 text-foreground" />
           </div>
-          <h3 className="font-mono text-sm font-semibold uppercase tracking-wider text-amber-200">
-            {t('3D Satellite Imagery Offline')}
+          <h3 className="text-sm font-semibold text-foreground">
+            {t('Map not available')}
           </h3>
           <p className="mt-1.5 max-w-md text-xs text-muted-foreground leading-relaxed">
-            {t('WebGL2 graphics acceleration is currently unavailable in this browser session. You can still use the location search, quick jumps, farmer profile form, and full NASA decision engine!')}
+            {t('This phone or browser cannot show the 3D map. You can still search for your field and get your crop plan.')}
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-400/10 px-3.5 py-1.5 text-xs font-medium text-amber-200 hover:bg-amber-400/20 transition-colors"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
             >
-              <RotateCcw className="size-3.5 text-amber-400" />
-              <span>{t('Retry 3D Satellite Map')}</span>
+              <RotateCcw className="size-3.5 text-foreground" />
+              <span>{t('Try the map again')}</span>
             </button>
           </div>
-          <div className="mt-3 font-mono text-xs text-muted-foreground/60">
+          <div className="mt-3 tabular-nums text-xs text-muted-foreground/60">
             {t('Target Coordinates')}: {Math.abs(latitude).toFixed(4)}° {latitude >= 0 ? 'N' : 'S'},{' '}
             {Math.abs(longitude).toFixed(4)}° {longitude >= 0 ? 'E' : 'W'}
           </div>
@@ -683,34 +683,34 @@ export function PolygonMap({
       )}
 
       {/* Top Floating Control Bar: Layers & Globe Projection */}
-      <div className="absolute right-3 top-3 z-10 flex flex-wrap items-center gap-1.5 rounded-xl border border-white/10 bg-black/85 p-1 backdrop-blur-md">
+      <div className="absolute right-3 top-3 z-10 flex flex-wrap items-center gap-1.5 rounded-full bg-background/95 p-1 shadow-menu backdrop-blur-md">
         {!isGlobe && (['satellite', 'streets', 'ndvi'] as MapLayer[]).map((layer) => (
           <button
             key={layer}
             type="button"
             onClick={() => setActiveLayer(layer)}
             className={cn(
-              'rounded-lg px-2.5 py-1.5 text-xs font-medium capitalize transition-all',
+              'h-8 rounded-full px-3 text-xs font-medium capitalize transition-colors',
               activeLayer === layer
-                ? 'bg-amber-400 text-black shadow-sm'
-                : 'text-white/80 hover:bg-white/10 hover:text-white',
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:bg-subtle hover:text-foreground',
             )}
           >
             {layer === 'ndvi' ? 'NDVI' : t(layer)}
           </button>
         ))}
 
-        <div className="mx-0.5 h-4 w-px bg-white/20" />
+        <div className="mx-0.5 h-4 w-px bg-border" />
 
         <button
           type="button"
           onClick={() => setIsGlobe((prev) => !prev)}
           title={isGlobe ? 'Switch to 2D Planar Map' : 'Switch to 3D Earth Globe'}
           className={cn(
-            'inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium transition-all',
+            'inline-flex h-8 items-center gap-1 rounded-full px-2 py-1.5 text-xs font-medium transition-all',
             isGlobe
-              ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40'
-              : 'text-white/80 hover:bg-white/10 hover:text-white',
+              ? 'bg-primary text-primary-foreground'
+              : 'text-muted-foreground hover:bg-subtle hover:text-foreground',
           )}
         >
           <Globe2 className="size-3.5" />
@@ -721,30 +721,30 @@ export function PolygonMap({
       {/* Polygon Drawing Controls */}
       {!isGlobe && showToolbar && enableDrawing && (
         <div className="absolute left-3 top-3 z-10 flex flex-col gap-2 max-w-[calc(100%-1.5rem)]">
-          <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/10 bg-black/85 p-1.5 shadow-lg backdrop-blur-md">
+          <div className="flex flex-wrap items-center gap-1.5 rounded-full bg-background/95 p-1 shadow-menu backdrop-blur-md">
             {currentMode === 'polygon' ? (
               <>
-                <div className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-semibold text-black shadow-md">
+                <div className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-md">
                   <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-black opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-black"></span>
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-foreground opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary-foreground"></span>
                   </span>
-                  <span>{t('Drawing Boundary...')}</span>
+                  <span>{t('Drawing…')}</span>
                 </div>
 
                 <button
                   type="button"
                   onClick={handleFinishDraw}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/50 bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30 transition-all shadow-sm"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
                 >
-                  <CheckCircle2 className="size-3.5 text-emerald-400" />
-                  <span>{t('Complete Field')}</span>
+                  <CheckCircle2 className="size-3.5" />
+                  <span>{t('Finish')}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleCancelDraw}
-                  className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-white/70 hover:bg-white/15 hover:text-white transition-all"
+                  className="inline-flex h-8 items-center gap-1 rounded-full px-3 text-xs font-medium text-muted-foreground hover:bg-subtle hover:text-foreground transition-colors"
                 >
                   <X className="size-3.5" />
                   <span>{t('Cancel')}</span>
@@ -755,20 +755,20 @@ export function PolygonMap({
                 <button
                   type="button"
                   onClick={handleStartDraw}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-white/5 px-3 py-1.5 text-xs font-medium text-amber-200 hover:bg-white/15 transition-all"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-foreground hover:bg-subtle transition-colors"
                 >
-                  <Edit3 className="size-3.5 text-amber-400" />
+                  <Edit3 className="size-3.5 text-foreground" />
                   <span>{t('Draw Field')}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleDropPresetField}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-1.5 text-xs font-medium text-amber-200 hover:bg-amber-400/20 transition-all"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full bg-subtle px-3 text-xs font-medium text-foreground hover:bg-[var(--as-semantic-color-border-subtle)] transition-colors"
                   title="Place 1.0 ha square field at center of satellite map"
                 >
-                  <Square className="size-3.5 text-amber-400" />
-                  <span>{t('Preset Field (1 ha)')}</span>
+                  <Square className="size-3.5 text-foreground" />
+                  <span>{t('1-hectare plot')}</span>
                 </button>
 
                 <button
@@ -776,14 +776,14 @@ export function PolygonMap({
                   onClick={handleSelectMode}
                   disabled={!activeFeatureId}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all',
+                    'inline-flex h-8 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all',
                     currentMode === 'select' && activeFeatureId
-                      ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-500/40'
-                      : 'bg-white/5 text-white/70 hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none',
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:bg-subtle hover:text-foreground disabled:opacity-40 disabled:pointer-events-none',
                   )}
                 >
                   <Maximize2 className="size-3.5" />
-                  <span>{t('Edit Vertices')}</span>
+                  <span>{t('Move corners')}</span>
                 </button>
 
                 {activeFeatureId && (
@@ -792,7 +792,7 @@ export function PolygonMap({
                       type="button"
                       onClick={handleZoomToField}
                       title="Zoom to field bounds"
-                      className="rounded-lg bg-white/5 p-1.5 text-white/80 hover:bg-white/15 hover:text-white"
+                      className="rounded-full p-1.5 text-muted-foreground hover:bg-subtle hover:text-foreground"
                     >
                       <Compass className="size-3.5" />
                     </button>
@@ -801,7 +801,7 @@ export function PolygonMap({
                       type="button"
                       onClick={handleClear}
                       title="Delete field polygon"
-                      className="rounded-lg bg-white/5 p-1.5 text-rose-300 hover:bg-rose-500/20 hover:text-rose-200"
+                      className="rounded-full p-1.5 text-critical hover:bg-critical-surface"
                     >
                       <Trash2 className="size-3.5" />
                     </button>
@@ -813,9 +813,9 @@ export function PolygonMap({
 
           {/* Drawing Guidance Hint */}
           {currentMode === 'polygon' && (
-            <div className="rounded-xl border border-amber-400/30 bg-black/90 px-3 py-2 text-xs text-amber-200 shadow-xl backdrop-blur-md">
-              <span className="font-semibold">{t('Drawing mode active')}:</span>{' '}
-              {t('Click satellite map around your field. Click first green point, press Enter, or click "Complete Field" when done.')}
+            <div className="rounded-lg bg-background/95 px-3 py-2 text-xs text-foreground shadow-menu backdrop-blur-md">
+              <span className="font-semibold">{t('Drawing your field')}:</span>{' '}
+              {t('Tap each corner of your field. When done, tap the first point again or tap “Finish”.')}
             </div>
           )}
         </div>
@@ -823,10 +823,10 @@ export function PolygonMap({
 
       {/* Validation Warning / Error Banner (floats cleanly below toolbar when boundary edges cross) */}
       {validation && !validation.valid && currentMode !== 'polygon' && validation.error && (
-        <div className="absolute top-20 left-3 right-3 sm:right-auto z-20 max-w-md rounded-xl border border-rose-500/40 bg-rose-950/90 p-3 shadow-2xl backdrop-blur-md text-xs text-rose-200 flex items-start gap-2.5">
+        <div className="absolute top-20 left-3 right-3 sm:right-auto z-20 max-w-md rounded-xl border border-rose-500/40 bg-rose-950/90 p-3 shadow-modal backdrop-blur-md text-xs text-rose-200 flex items-start gap-2.5">
           <AlertTriangle className="size-4 text-rose-400 shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
-            <div className="font-semibold text-rose-300">{t('Invalid Field Boundary')}</div>
+            <div className="font-semibold text-rose-300">{t('This outline does not work')}</div>
             <p className="mt-0.5 text-xs text-rose-200/90 leading-relaxed">{validation.error}</p>
           </div>
         </div>
@@ -834,8 +834,8 @@ export function PolygonMap({
 
       {/* Optional Empty State / Bottom Helper */}
       {showBottomHelper && !validation && currentMode !== 'polygon' && (
-        <div className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-lg bg-black/75 px-2.5 py-1.5 text-xs text-white/70 backdrop-blur-sm hidden sm:block">
-          {t('Search your location above, then click "Draw Field" or "Preset Field (1 ha)" to outline your farm.')}
+        <div className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-full bg-background/90 px-3 py-1.5 text-xs text-muted-foreground shadow-menu backdrop-blur-sm hidden sm:block">
+          {t('Find your field above, then tap “Draw Field” to trace its edges.')}
         </div>
       )}
     </div>

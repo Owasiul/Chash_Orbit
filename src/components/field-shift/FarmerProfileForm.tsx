@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Ban, Check, ChevronDown, ChevronUp, Droplets, Layers, Loader2, MoreHorizontal, SlidersHorizontal, X, Sprout } from "lucide-react";
+import { Ban, Check, ChevronDown, ChevronUp, Droplets, Info, Layers, Loader2, MoreHorizontal, SlidersHorizontal, Sparkles, X, Sprout } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,7 +24,6 @@ import { useTranslation } from "@/lib/locale";
 /* -------------------------------------------------------------------------- */
 
 const MIN_DESIRED_CROPS = 2;
-const DEFAULT_CURRENT_CROP = "Rice";
 
 // How many crops are shown as chips before the rest go into the "..." menu.
 const CURRENT_CROP_QUICK_COUNT = 7;
@@ -61,6 +60,19 @@ const SOIL_OPTIONS: readonly SoilOption[] = [
   "loamy",
   "clay",
 ];
+
+// Plain-language answers for the land questions (English message keys).
+const IRRIGATION_LABELS: Partial<Record<IrrigationOption, string>> = {
+  rainfed: "No, rain only",
+  limited: "Sometimes",
+  reliable: "Yes, always",
+};
+const SOIL_LABELS: Partial<Record<SoilOption, string>> = {
+  unknown: "I don't know",
+  sandy: "Sandy",
+  loamy: "Loamy (soft)",
+  clay: "Clay (sticky)",
+};
 
 /* -------------------------------------------------------------------------- */
 /* Helpers & Hooks                                                            */
@@ -254,24 +266,25 @@ function extractFieldMeta(
 /* Styles                                                                     */
 /* -------------------------------------------------------------------------- */
 
+// Aster-style selection chips: pill, hairline at rest, monochrome when selected.
 const chipBase =
-  "inline-flex min-h-9 select-none items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs leading-tight whitespace-normal transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50 sm:text-xs";
+  "inline-flex min-h-11 select-none items-center justify-center gap-1.5 rounded-full px-4 py-2 text-base leading-tight sm:text-sm whitespace-normal transition-colors duration-200";
 const chipIdle =
-  "border-white/10 bg-white/[0.04] text-muted-foreground hover:border-white/20 hover:bg-white/[0.08] hover:text-foreground";
-const chipCurrentActive =
-  "border-amber-400/50 bg-amber-400/15 text-amber-100 shadow-[0_0_0_1px_rgba(251,191,36,0.08)]";
+  "bg-background text-foreground shadow-[inset_0_0_0_1px_var(--as-semantic-color-border-subtle)] hover:bg-subtle";
+const chipCurrentActive = "bg-primary text-primary-foreground";
 const chipFallow =
-  "border-dashed border-white/20 bg-transparent text-muted-foreground hover:border-white/35 hover:bg-white/5 hover:text-foreground";
-const chipFallowActive =
-  "border-dashed border-white/40 bg-white/10 text-foreground";
-const chipDesiredActive =
-  "border-emerald-400/50 bg-emerald-400/15 text-emerald-100 shadow-[0_0_0_1px_rgba(52,211,153,0.08)]";
+  "bg-transparent text-muted-foreground shadow-[inset_0_0_0_1px_var(--as-semantic-color-border-strong)] [border-style:dashed] hover:bg-subtle hover:text-foreground";
+const chipFallowActive = "bg-subtle text-foreground";
+const chipDesiredActive = "bg-primary text-primary-foreground";
 const iconBtn =
-  "inline-flex h-9 w-9 shrink-0 select-none items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-muted-foreground transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50";
+  "inline-flex h-11 w-11 shrink-0 select-none items-center justify-center rounded-full bg-background text-muted-foreground shadow-[inset_0_0_0_1px_var(--as-semantic-color-border-subtle)] transition-colors hover:bg-subtle hover:text-foreground";
+// Segmented control: recessed track, raised selected segment.
 const segmentBase =
-  "min-h-9 flex items-center justify-center rounded-md px-1.5 py-1 text-center text-xs leading-tight whitespace-normal break-words hyphens-auto transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 sm:text-xs";
+  "min-h-11 flex items-center justify-center rounded-full px-2 py-1 text-center text-sm leading-tight whitespace-normal break-words hyphens-auto transition-colors";
+const segmentActive = "bg-background text-foreground font-medium shadow-[var(--as-elevation-shadow-drop-1)]";
+const segmentIdle = "text-muted-foreground hover:text-foreground";
 const menuCls =
-  "max-h-64 w-56 overflow-y-auto rounded-xl border-white/10 bg-card/95 p-1.5 shadow-2xl backdrop-blur sm:w-60";
+  "max-h-64 w-56 overflow-y-auto rounded-lg bg-popover p-1.5 shadow-menu sm:w-60";
 
 /* -------------------------------------------------------------------------- */
 /* Component                                                                  */
@@ -289,10 +302,13 @@ export function FarmerProfileForm({
   onAnalyze,
   isAnalyzing = false,
   defaultOpen = true,
+  blockedReason = null,
 }: {
   onAnalyze: () => void;
   isAnalyzing?: boolean;
   defaultOpen?: boolean;
+  /** Why the plan cannot be made yet (e.g. no field marked); disables the button. */
+  blockedReason?: string | null;
 }) {
   const hasMounted = useHasMounted();
   const translation = useTranslation();
@@ -317,10 +333,7 @@ export function FarmerProfileForm({
   );
   // Bangla needs more horizontal room and has no uppercase form.
   const isBangla = localeValue === "bn" || localeValue.startsWith("bn-");
-  const labelCls = cn(
-    "text-xs font-medium text-muted-foreground/80 sm:text-xs",
-    isBangla ? "tracking-normal" : "font-mono uppercase tracking-[0.14em]",
-  );
+  const labelCls = "text-base font-semibold text-foreground";
 
   const t = React.useCallback(
     (key: string): string => {
@@ -413,34 +426,27 @@ export function FarmerProfileForm({
   );
 
   // `null` in the store means "None / Fallow", which the UI represents as "".
-  const rawCurrentCrop =
+  // `undefined` means the farmer has not answered yet: nothing is pre-selected.
+  const rawCurrentCrop: string | undefined =
     activeDraft.currentCrop !== undefined
       ? activeDraft.currentCrop
       : !inputs || inputs.currentCrop === undefined
-        ? DEFAULT_CURRENT_CROP
+        ? undefined
         : (inputs.currentCrop ?? "");
 
-  const currentCrop = React.useMemo(() => {
-    if (!rawCurrentCrop) return "";
+  const currentCrop = React.useMemo<string | undefined>(() => {
+    if (rawCurrentCrop === undefined || rawCurrentCrop === "") return rawCurrentCrop;
     if (!cropsReady || allCrops.includes(rawCurrentCrop)) return rawCurrentCrop;
-    return allCrops.includes(DEFAULT_CURRENT_CROP)
-      ? DEFAULT_CURRENT_CROP
-      : (allCrops[0] ?? "");
+    return undefined;
   }, [rawCurrentCrop, cropsReady, allCrops]);
 
   const desiredCrops = React.useMemo(() => {
-    const raw =
-      activeDraft.desiredCrops ??
-      (inputs?.desiredCrops?.length
-        ? inputs.desiredCrops
-        : defaultDesiredCrops);
+    const raw = activeDraft.desiredCrops ?? inputs?.desiredCrops ?? [];
     if (!cropsReady) return raw;
-    const valid = raw.filter((crop) => allCrops.includes(crop));
-    return valid.length >= MIN_DESIRED_CROPS ? valid : defaultDesiredCrops;
+    return raw.filter((crop) => allCrops.includes(crop));
   }, [
     activeDraft.desiredCrops,
     inputs,
-    defaultDesiredCrops,
     cropsReady,
     allCrops,
   ]);
@@ -487,7 +493,6 @@ export function FarmerProfileForm({
         const base = prev.source === inputs ? prev : { source: inputs };
         const currentList = base.desiredCrops ?? desiredCrops;
         if (currentList.includes(crop)) {
-          if (currentList.length <= MIN_DESIRED_CROPS) return base;
           return {
             ...base,
             desiredCrops: currentList.filter((c) => c !== crop),
@@ -505,11 +510,25 @@ export function FarmerProfileForm({
   /* ------------------------------- Derived -------------------------------- */
 
   const candidateCount = formatCount(desiredCrops.length);
-  const currentCropLabel = currentCrop ? t(currentCrop) : t("Fallow");
+  const currentCropLabel =
+    currentCrop === undefined ? t("Not answered") : currentCrop ? t(currentCrop) : t("Fallow");
   const currentCropIsOverflow =
-    Boolean(currentCrop) && !currentCropQuick.includes(currentCrop);
-  const atMinimum = desiredCrops.length <= MIN_DESIRED_CROPS;
-  const canAnalyze = desiredCrops.length >= MIN_DESIRED_CROPS;
+    Boolean(currentCrop) && !currentCropQuick.includes(currentCrop as string);
+  // The first missing thing, in the order the farmer fills the page.
+  const missingReason =
+    blockedReason ??
+    (currentCrop === undefined
+      ? t("Choose what you grew last season.")
+      : desiredCrops.length < MIN_DESIRED_CROPS
+        ? t("Pick at least 2 crops you are thinking about.")
+        : null);
+  const canAnalyze = missingReason === null;
+  const suggestCrops = React.useCallback(() => {
+    setDraft((prev) => ({
+      ...(prev.source === inputs ? prev : { source: inputs }),
+      desiredCrops: defaultDesiredCrops,
+    }));
+  }, [inputs, defaultDesiredCrops]);
   const overflowSelectedCount = desiredCrops.filter((crop) =>
     desiredOverflowCrops.includes(crop),
   ).length;
@@ -547,7 +566,7 @@ export function FarmerProfileForm({
       longitude: lng,
       area,
       areaUnit: inputs?.areaUnit ?? "hectares",
-      currentCrop: currentCrop || null,
+      currentCrop: currentCrop ? currentCrop : null,
       desiredCrops,
       irrigation,
       soilType,
@@ -562,7 +581,7 @@ export function FarmerProfileForm({
   return (
     <Card
       data-state={variantState}
-      className="no-print gap-0 overflow-hidden rounded-2xl border-white/10 bg-card/70 p-0 shadow-[0_18px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl transition-all"
+      className="no-print gap-0 overflow-hidden p-0"
     >
       {/* Header — Row, Space Between (phrasing elements only inside <button>) */}
       <button
@@ -570,35 +589,35 @@ export function FarmerProfileForm({
         onClick={handleToggleOpen}
         aria-expanded={panelOpen}
         aria-controls={panelOpen ? bodyId : undefined}
-        className="flex w-full cursor-pointer select-none items-center justify-between gap-3 p-4 text-left transition-colors hover:bg-white/[0.025] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400/40 sm:p-5"
+        className="flex w-full cursor-pointer select-none items-center justify-between gap-3 p-4 text-left transition-colors hover:bg-subtle/50 sm:p-5"
       >
         <span className="flex min-w-0 items-center gap-2.5">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-amber-400/20 bg-amber-400/10 text-amber-300">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-border bg-subtle text-foreground">
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
           </span>
           <span
             className={cn(
-              "truncate text-xs font-semibold text-foreground sm:text-sm",
-              !isBangla && "font-mono uppercase tracking-wider",
+              "text-sm font-semibold leading-tight text-foreground",
+              !isBangla && " font-medium",
             )}
           >
-            {t("Farmer Profile & Preferences")}
+            {t("About your farm")}
           </span>
         </span>
 
         <span className="flex shrink-0 items-center gap-2">
-          <span className="inline-flex max-w-[52vw] items-center gap-1.5 truncate rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs font-normal text-muted-foreground sm:max-w-none sm:text-xs">
+          <span className="inline-flex max-w-[52vw] items-center gap-1.5 truncate rounded-full bg-subtle px-2.5 py-1 text-xs font-medium text-muted-foreground sm:max-w-none sm:text-xs">
             <span
               className={cn(
                 "h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400",
-                isAnalyzing && "animate-pulse bg-amber-300",
+                isAnalyzing && "animate-pulse bg-primary",
               )}
             />
             <span className="truncate">
-              {`${currentCropLabel} - ${candidateCount} ${t("candidates")}`}
+              {`${currentCropLabel} · ${candidateCount} ${t("crops")}`}
             </span>
           </span>
-          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-white/10 bg-white/[0.03] text-muted-foreground">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-subtle text-muted-foreground">
             {panelOpen ? (
               <ChevronUp className="h-4 w-4" aria-hidden="true" />
             ) : (
@@ -612,16 +631,16 @@ export function FarmerProfileForm({
         <div
           id={bodyId}
           role="region"
-          aria-label={t("Farmer Profile & Preferences")}
-          className="flex flex-col gap-5 border-t border-white/5 px-4 pb-5 pt-5 sm:px-6 sm:pb-6"
+          aria-label={t("About your farm")}
+          className="flex flex-col gap-6 border-t border-border px-4 pb-5 pt-5 sm:px-6 sm:pb-6"
         >
           {/* Section 1 — Current Field Crop */}
           <section
             className="space-y-2.5"
-            aria-label={t("Current Field Crop (Previous harvest)")}
+            aria-label={t("What did you grow last season?")}
           >
             <span className={cn(labelCls, "block")}>
-              {t("Current Field Crop (Previous harvest)")}
+              {t("What did you grow last season?")}
             </span>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -649,19 +668,19 @@ export function FarmerProfileForm({
               {/* Distinct neutral outlined pill */}
               <button
                 type="button"
-                aria-pressed={!currentCrop}
+                aria-pressed={currentCrop === ""}
                 onClick={() => setCurrentCrop("")}
                 className={cn(
                   chipBase,
-                  !currentCrop ? chipFallowActive : chipFallow,
+                  currentCrop === "" ? chipFallowActive : chipFallow,
                 )}
               >
-                {!currentCrop ? (
+                {currentCrop === "" ? (
                   <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
                 ) : (
                   <Ban className="h-3 w-3 shrink-0" aria-hidden="true" />
                 )}
-                <span>{t("None / Fallow")}</span>
+                <span>{t("Nothing (left empty)")}</span>
               </button>
 
               {/* Surfaced selection when the user picked from the overflow menu */}
@@ -674,7 +693,7 @@ export function FarmerProfileForm({
                   className={cn(chipBase, chipCurrentActive)}
                 >
                   <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  <span>{t(currentCrop)}</span>
+                  <span>{t(currentCrop as string)}</span>
                   <X
                     className="h-3 w-3 shrink-0 opacity-60"
                     aria-hidden="true"
@@ -707,13 +726,13 @@ export function FarmerProfileForm({
                           onSelect={() => setCurrentCrop(crop)}
                           className={cn(
                             "flex items-center justify-between rounded-md text-xs",
-                            isSelected && "bg-amber-400/15 text-amber-200",
+                            isSelected && "bg-subtle text-foreground",
                           )}
                         >
                           <span>{t(crop)}</span>
                           {isSelected && (
                             <Check
-                              className="h-3.5 w-3.5 text-amber-300"
+                              className="h-3.5 w-3.5 text-foreground"
                               aria-hidden="true"
                             />
                           )}
@@ -729,39 +748,29 @@ export function FarmerProfileForm({
           {/* Section 2 — Crops Under Consideration */}
           <section
             className="space-y-2.5"
-            aria-label={t("Crops Under Consideration")}
+            aria-label={t("Which crops are you thinking about?")}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className={labelCls}>
-                {`${t("Crops Under Consideration")} (${candidateCount})`}
+            <div className="space-y-1">
+              <span className={cn(labelCls, "block")}>
+                {t("Which crops are you thinking about?")}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground/60 sm:text-xs">
-                <span
-                  className={cn(
-                    "h-1.5 w-1.5 rounded-full",
-                    atMinimum ? "bg-amber-400" : "bg-emerald-400",
-                  )}
-                />
-                {t("Select at least 2")}
+              <span className="block text-sm text-muted-foreground">
+                {t("Pick 2 or more. We will tell you which suits your field best.")}
               </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               {quickDesiredCrops.map((crop) => {
                 const isSelected = desiredCrops.includes(crop);
-                const locked = isSelected && atMinimum;
                 return (
                   <button
                     key={crop}
                     type="button"
                     aria-pressed={isSelected}
-                    aria-disabled={locked || undefined}
-                    title={locked ? t("Select at least 2") : undefined}
                     onClick={() => toggleDesiredCrop(crop)}
                     className={cn(
                       chipBase,
                       isSelected ? chipDesiredActive : chipIdle,
-                      locked && "cursor-not-allowed opacity-90",
                     )}
                   >
                     {isSelected && (
@@ -783,7 +792,7 @@ export function FarmerProfileForm({
                     >
                       <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
                       {overflowSelectedCount > 0 && (
-                        <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-emerald-400 text-xs font-bold text-black">
+                        <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-success text-[10px] font-bold text-background">
                           {formatCount(overflowSelectedCount)}
                         </span>
                       )}
@@ -796,20 +805,17 @@ export function FarmerProfileForm({
                   >
                     {desiredOverflowCrops.map((crop) => {
                       const isSelected = desiredCrops.includes(crop);
-                      const locked = isSelected && atMinimum;
                       return (
                         <DropdownMenuItem
                           key={crop}
-                          disabled={locked}
                           // Multi-select: keep the menu open after toggling.
                           onSelect={(event) => {
                             event.preventDefault();
-                            if (!locked) toggleDesiredCrop(crop);
+                            toggleDesiredCrop(crop);
                           }}
                           className={cn(
-                            "flex items-center justify-between rounded-md text-xs",
-                            isSelected && "bg-emerald-400/15 text-emerald-200",
-                            locked && "opacity-70",
+                            "flex items-center justify-between rounded-md text-sm",
+                            isSelected && "bg-subtle font-medium text-foreground",
                           )}
                         >
                           <span className="flex items-center gap-1.5">
@@ -817,7 +823,7 @@ export function FarmerProfileForm({
                             <Check
                               className={cn(
                                 "h-3.5 w-3.5",
-                                isSelected ? "text-emerald-300" : "opacity-0",
+                                isSelected ? "text-foreground" : "opacity-0",
                               )}
                               aria-hidden="true"
                             />
@@ -830,28 +836,34 @@ export function FarmerProfileForm({
                 </DropdownMenu>
               )}
             </div>
+            {desiredCrops.length < MIN_DESIRED_CROPS && (
+              <Button type="button" variant="outline" size="sm" onClick={suggestCrops}>
+                <Sparkles className="size-4" aria-hidden="true" />
+                {t("Not sure? Suggest crops for me")}
+              </Button>
+            )}
           </section>
 
           {/* Section 3 — Environmental Context */}
           <section
             className="space-y-2.5"
-            aria-label={t("Environmental Context")}
+            aria-label={t("About your land")}
           >
             <span className={cn(labelCls, "block")}>
-              {t("Environmental Context")}
+              {t("About your land")}
             </span>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3">
               {/* Irrigation sub-card */}
-              <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3.5 sm:p-4">
+              <div className="rounded-lg bg-background p-3.5 shadow-[inset_0_0_0_1px_var(--as-semantic-color-border-subtle)] sm:p-4">
                 <div className="mb-2 flex items-center gap-2">
                   <Droplets
-                    className="h-3.5 w-3.5 shrink-0 text-cyan-300"
+                    className="h-3.5 w-3.5 shrink-0 text-info"
                     aria-hidden="true"
                   />
-                  <span className={labelCls}>{t("Irrigation Access")}</span>
+                  <span className={labelCls}>{t("Can you water the field in the dry season?")}</span>
                 </div>
-                <div className="grid grid-cols-3 gap-1 rounded-lg border border-white/10 bg-black/20 p-1">
+                <div className="grid grid-cols-3 gap-1 rounded-3xl bg-subtle p-1">
                   {IRRIGATION_OPTIONS.map((irr) => {
                     const isSelected = irrigation === irr;
                     return (
@@ -862,13 +874,12 @@ export function FarmerProfileForm({
                         onClick={() => setIrrigation(irr)}
                         className={cn(
                           segmentBase,
-                          !isBangla && "capitalize",
                           isSelected
-                            ? "bg-cyan-400/15 text-cyan-100 shadow-[inset_0_0_0_1px_rgba(34,211,238,0.35)]"
-                            : "text-muted-foreground hover:bg-white/5 hover:text-foreground",
+                            ? segmentActive
+                            : segmentIdle,
                         )}
                       >
-                        {t(irr)}
+                        {t(IRRIGATION_LABELS[irr] ?? irr)}
                       </button>
                     );
                   })}
@@ -876,15 +887,15 @@ export function FarmerProfileForm({
               </div>
 
               {/* Soil sub-card */}
-              <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3.5 sm:p-4">
+              <div className="rounded-lg bg-background p-3.5 shadow-[inset_0_0_0_1px_var(--as-semantic-color-border-subtle)] sm:p-4">
                 <div className="mb-2 flex items-center gap-2">
                   <Layers
-                    className="h-3.5 w-3.5 shrink-0 text-amber-300"
+                    className="h-3.5 w-3.5 shrink-0 text-foreground"
                     aria-hidden="true"
                   />
-                  <span className={labelCls}>{t("Soil Texture")}</span>
+                  <span className={labelCls}>{t("What is your soil like?")}</span>
                 </div>
-                <div className="grid grid-cols-2 gap-1 rounded-lg border border-white/10 bg-black/20 p-1 sm:grid-cols-4">
+                <div className="grid grid-cols-2 gap-1 rounded-3xl bg-subtle p-1">
                   {SOIL_OPTIONS.map((soil) => {
                     const isSelected = soilType === soil;
                     return (
@@ -895,13 +906,12 @@ export function FarmerProfileForm({
                         onClick={() => setSoilType(soil)}
                         className={cn(
                           segmentBase,
-                          !isBangla && "capitalize",
                           isSelected
-                            ? "bg-amber-400/15 text-amber-100 shadow-[inset_0_0_0_1px_rgba(251,191,36,0.35)]"
-                            : "text-muted-foreground hover:bg-white/5 hover:text-foreground",
+                            ? segmentActive
+                            : segmentIdle,
                         )}
                       >
-                        {soil === "unknown" ? t("Auto") : t(soil)}
+                        {t(SOIL_LABELS[soil] ?? soil)}
                       </button>
                     );
                   })}
@@ -911,16 +921,15 @@ export function FarmerProfileForm({
           </section>
 
           {/* Footer CTA Bar */}
-          <div className="border-t border-white/5 pt-5">
+          <div className="border-t border-border pt-5">
             <Button
               type="button"
               onClick={handleRun}
               disabled={isAnalyzing || !canAnalyze}
               aria-busy={isAnalyzing}
-              className={cn(
-                "group flex h-auto min-h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 px-4 py-2.5 text-xs font-semibold whitespace-normal text-black shadow-[0_10px_30px_-10px_rgba(251,191,36,0.6)] transition-all hover:from-amber-200 hover:via-amber-300 hover:to-amber-400 hover:shadow-[0_14px_36px_-10px_rgba(251,191,36,0.75)] focus-visible:ring-2 focus-visible:ring-amber-200 sm:min-h-11 sm:text-sm",
-                isAnalyzing && "cursor-wait from-amber-400/80 to-amber-500/80",
-              )}
+              aria-describedby={missingReason ? `${bodyId}-missing` : undefined}
+              size="lg"
+              className={cn("!h-auto min-h-14 w-full whitespace-normal", isAnalyzing && "cursor-wait")}
             >
               {isAnalyzing ? (
                 <span key="cta-analyzing" className="flex items-center justify-center gap-2">
@@ -929,21 +938,27 @@ export function FarmerProfileForm({
                     aria-hidden="true"
                   />
                   <span className="leading-tight">
-                    {t("Querying NASA POWER & Satellite Grid...")}
+                    {t("Making your plan…")}
                   </span>
                 </span>
               ) : (
                 <span key="cta-idle" className="flex items-center justify-center gap-2">
                   <Sprout
-                    className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110"
+                    className="h-4 w-4 shrink-0"
                     aria-hidden="true"
                   />
                   <span className="leading-tight">
-                    {`${t("Analyze Field & Generate Rotation")} (${candidateCount} ${t("Crops")})`}
+                    {t("Show my crop plan")}
                   </span>
                 </span>
               )}
             </Button>
+            {missingReason && !isAnalyzing && (
+              <p id={`${bodyId}-missing`} className="mt-2.5 flex items-center justify-center gap-1.5 text-center text-sm text-muted-foreground">
+                <Info className="size-4 shrink-0" aria-hidden="true" />
+                {missingReason}
+              </p>
+            )}
           </div>
         </div>
       )}

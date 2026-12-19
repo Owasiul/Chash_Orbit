@@ -9,7 +9,7 @@ const MAX_MESSAGE_LENGTH = 500;
 export async function POST(req: Request) {
   if (!scanChatLimiter.check(clientIp(req))) return tooManyRequests();
   try {
-    const { message, diagnosisContext } = await req.json();
+    const { message, diagnosisContext, locale } = await req.json();
     
     if (!message || typeof message !== "string") {
       return NextResponse.json({ error: "Message is required" }, { status: 400 });
@@ -27,7 +27,9 @@ Context of current scan:
 - Severity: ${diagnosisContext?.severityLevel || "None"}
 - Recommended Organic: ${diagnosisContext?.organicRemedy || "N/A"}
 - Recommended Chemical: ${diagnosisContext?.chemicalTreatment || "N/A"}
-Answer the farmer's question briefly, concisely, and practically with simple instructions.`,
+Answer the farmer's question briefly, concisely, and practically with simple instructions.${
+        locale === "bn-BD" ? " Reply in simple Bengali (বাংলা)." : ""
+      }`,
       prompt: message,
     });
 

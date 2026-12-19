@@ -199,12 +199,12 @@ export function CropAtmosphereComparison({ analysis }: { analysis: FullAnalysis 
   return (
     <div className="space-y-6">
       {/* Header Card */}
-      <Card className="border-white/10 bg-card/50 p-4 sm:p-6">
+      <Card className="border-border bg-card/50 p-4 sm:p-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <Sprout className="size-5 text-amber-300" />
-              <h2 className="text-xl font-light text-foreground sm:text-2xl">
+              <Sprout className="size-5 text-foreground" />
+              <h2 className="text-xl font-semibold text-foreground sm:text-2xl">
                 {t('Crop Suitability vs NASA Earth-Science Data')}
               </h2>
             </div>
@@ -214,19 +214,19 @@ export function CropAtmosphereComparison({ analysis }: { analysis: FullAnalysis 
               )}
             </p>
           </div>
-          <Badge variant="outline" className="w-fit border-amber-400/40 bg-amber-400/10 text-amber-200">
+          <Badge variant="outline" className="w-fit border-foreground bg-subtle text-foreground">
             {t('FAO EcoCrop Validated')}
           </Badge>
         </div>
 
         {/* Field Atmospheric Summary Bar */}
         {data?.nasaAtmosphericBaseline && (
-          <div className="mt-4 grid grid-cols-2 gap-2 rounded-lg border border-white/5 bg-white/[0.02] p-3 sm:grid-cols-4 sm:gap-4">
+          <div className="mt-4 grid grid-cols-2 gap-2 rounded-lg border border-border bg-subtle/50 p-3 sm:grid-cols-4 sm:gap-4">
             <div className="space-y-0.5">
-              <span className="flex items-center gap-1 font-mono text-xs uppercase tracking-widest text-muted-foreground/70">
-                <Thermometer className="size-3 text-amber-400" /> {t('Field Temp (Avg)')}
+              <span className="flex items-center gap-1 text-xs text-muted-foreground/70 font-medium">
+                <Thermometer className="size-3 text-foreground" /> {t('Field Temp (Avg)')}
               </span>
-              <div className="text-base font-light text-foreground sm:text-lg">
+              <div className="text-base font-semibold text-foreground sm:text-lg">
                 {number(data.nasaAtmosphericBaseline.growingSeasonAvgTempC)}°C
               </div>
               <span className="text-xs text-muted-foreground">
@@ -235,10 +235,10 @@ export function CropAtmosphereComparison({ analysis }: { analysis: FullAnalysis 
             </div>
 
             <div className="space-y-0.5">
-              <span className="flex items-center gap-1 font-mono text-xs uppercase tracking-widest text-muted-foreground/70">
+              <span className="flex items-center gap-1 text-xs text-muted-foreground/70 font-medium">
                 <CloudRain className="size-3 text-cyan-400" /> {t('Season Rain')}
               </span>
-              <div className="text-base font-light text-foreground sm:text-lg">
+              <div className="text-base font-semibold text-foreground sm:text-lg">
                 {number(data.nasaAtmosphericBaseline.growingSeasonRainfallMm)} mm
               </div>
               <span className="text-xs text-muted-foreground">
@@ -247,10 +247,10 @@ export function CropAtmosphereComparison({ analysis }: { analysis: FullAnalysis 
             </div>
 
             <div className="space-y-0.5">
-              <span className="flex items-center gap-1 font-mono text-xs uppercase tracking-widest text-muted-foreground/70">
+              <span className="flex items-center gap-1 text-xs text-muted-foreground/70 font-medium">
                 <Droplets className="size-3 text-emerald-400" /> {t('Root-Zone Moisture')}
               </span>
-              <div className="text-base font-light text-foreground sm:text-lg">
+              <div className="text-base font-semibold text-foreground sm:text-lg">
                 {number(data.nasaAtmosphericBaseline.soilMoisturePct)}%
               </div>
               <span className="text-xs text-muted-foreground">
@@ -259,10 +259,10 @@ export function CropAtmosphereComparison({ analysis }: { analysis: FullAnalysis 
             </div>
 
             <div className="space-y-0.5">
-              <span className="flex items-center gap-1 font-mono text-xs uppercase tracking-widest text-muted-foreground/70">
+              <span className="flex items-center gap-1 text-xs text-muted-foreground/70 font-medium">
                 <Leaf className="size-3 text-lime-400" /> {t('Vegetation (NDVI)')}
               </span>
-              <div className="text-base font-light text-foreground sm:text-lg">
+              <div className="text-base font-semibold text-foreground sm:text-lg">
                 {number(data.nasaAtmosphericBaseline.vegetationNdvi)}
               </div>
               <span className="text-xs text-muted-foreground">
@@ -275,22 +275,22 @@ export function CropAtmosphereComparison({ analysis }: { analysis: FullAnalysis 
         {/* Selected Crop Chips & Search */}
         <div className="mt-5 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground/70">
+            <span className="text-xs text-muted-foreground/70 font-medium">
               {t('Comparing crops:')}
             </span>
             {selectedCrops.map(crop => (
               <Badge
                 key={crop}
                 variant="outline"
-                className="flex items-center gap-1.5 border-amber-400/40 bg-amber-400/10 px-2.5 py-1 text-sm text-amber-200"
+                className="flex items-center gap-1.5 border-foreground bg-subtle px-2.5 py-1 text-sm text-foreground"
               >
                 <span>{t(crop)}</span>
                 <button
                   type="button"
                   onClick={() => handleRemoveCrop(crop)}
-                  className="rounded-full p-0.5 hover:bg-amber-400/20"
+                  className="rounded-full p-0.5 hover:bg-subtle"
                 >
-                  <X className="size-3 text-amber-300" />
+                  <X className="size-3 text-foreground" />
                 </button>
               </Badge>
             ))}
@@ -310,18 +310,18 @@ export function CropAtmosphereComparison({ analysis }: { analysis: FullAnalysis 
                   }
                 }}
                 placeholder={t('Type ANY crop to test (e.g. Barley, Cassava, Moringa, Sunflower)...')}
-                className="h-9 border-white/10 bg-white/[0.04] pl-9 text-xs"
+                className="h-9 border-border bg-subtle/50 pl-9 text-xs"
               />
             </div>
             <Button
               size="sm"
               disabled={resolvingCustom || !customInput.trim()}
               onClick={() => void handleAddCrop(customInput)}
-              className="h-9 border border-amber-400/40 bg-amber-400/20 text-xs text-amber-100 hover:bg-amber-400/30"
+              className="h-9 border border-foreground bg-subtle text-xs text-foreground hover:bg-subtle"
             >
               {resolvingCustom ? (
                 <span className="flex items-center gap-1">
-                  <span className="size-3 animate-spin rounded-full border-2 border-amber-300 border-t-transparent" />
+                  <span className="size-3 animate-spin rounded-full border-2 border-foreground border-t-transparent" />
                   {t('Resolving...')}
                 </span>
               ) : (
@@ -334,7 +334,7 @@ export function CropAtmosphereComparison({ analysis }: { analysis: FullAnalysis 
 
           {/* Quick candidates */}
           <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs text-muted-foreground">
-            <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground/60">
+            <span className="text-xs text-muted-foreground/60 font-medium">
               {t('Quick add:')}
             </span>
             {quickCandidates.slice(0, 8).map(crop => (
@@ -342,7 +342,7 @@ export function CropAtmosphereComparison({ analysis }: { analysis: FullAnalysis 
                 key={crop}
                 type="button"
                 onClick={() => void handleAddCrop(crop)}
-                className="rounded-md border border-white/5 bg-white/[0.03] px-2 py-0.5 text-xs text-foreground/80 hover:border-amber-400/30 hover:bg-amber-400/10 hover:text-amber-200"
+                className="rounded-md border border-border bg-subtle/50 px-2 py-0.5 text-xs text-foreground/80 hover:border-border-strong hover:bg-subtle hover:text-foreground"
               >
                 + {t(crop)}
               </button>
@@ -366,7 +366,7 @@ export function CropAtmosphereComparison({ analysis }: { analysis: FullAnalysis 
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2, delay: i * 0.05 }}
             >
-              <Card className="flex h-full flex-col justify-between border-white/10 bg-card/60 p-4 sm:p-5">
+              <Card className="flex h-full flex-col justify-between border-border bg-card/60 p-4 sm:p-5">
                 <div className="space-y-4">
                   {/* Title & Category */}
                   <div className="flex items-start justify-between">
@@ -384,30 +384,30 @@ export function CropAtmosphereComparison({ analysis }: { analysis: FullAnalysis 
                       </div>
                     </div>
                     <div className="text-right">
-                      <span className="font-mono text-2xl font-light text-amber-300">
+                      <span className="tabular-nums text-2xl font-semibold text-foreground">
                         {number(c.crossCheck.tempSuitability)}
                       </span>
-                      <div className="text-xs uppercase tracking-widest text-muted-foreground">
+                      <div className="text-xs text-muted-foreground font-medium">
                         {t('Temp Fit')}
                       </div>
                     </div>
                   </div>
 
-                  <Separator className="bg-white/10" />
+                  <Separator className="bg-subtle" />
 
                   {/* Temperature Section */}
                   <div className="space-y-1.5 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-1 font-mono text-xs uppercase tracking-widest text-muted-foreground/80">
-                        <Thermometer className="size-3 text-amber-400" /> {t('Temperature Window')}
+                      <span className="flex items-center gap-1 text-xs text-muted-foreground/80 font-medium">
+                        <Thermometer className="size-3 text-foreground" /> {t('Temperature Window')}
                       </span>
                       <span
                         className={cn(
-                          'rounded px-1.5 py-0.5 text-xs font-medium uppercase',
+                          'rounded px-1.5 py-0.5 text-xs font-medium',
                           isOptimalTemp
                             ? 'bg-emerald-400/10 text-emerald-300'
                             : c.crossCheck.tempStatus === 'marginal'
-                            ? 'bg-amber-400/10 text-amber-300'
+                            ? 'bg-subtle text-foreground'
                             : 'bg-rose-400/10 text-rose-300'
                         )}
                       >
@@ -417,18 +417,18 @@ export function CropAtmosphereComparison({ analysis }: { analysis: FullAnalysis 
 
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-muted-foreground">{t('Optimal Growth:')}</span>
-                      <span className="font-mono text-foreground">
+                      <span className="tabular-nums text-foreground">
                         {tempEnvelope[1]}°C – {tempEnvelope[2]}°C
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-muted-foreground">{t('Field NASA Temp:')}</span>
-                      <span className="font-mono font-medium text-amber-300">
+                      <span className="tabular-nums font-medium text-foreground">
                         {number(c.fieldAtmosphere.temperatureC)}°C
                       </span>
                     </div>
                     {/* Visual range bar */}
-                    <div className="relative mt-2 h-2 w-full overflow-hidden rounded-full bg-white/10">
+                    <div className="relative mt-2 h-2 w-full overflow-hidden rounded-full bg-subtle">
                       <div
                         className="absolute inset-y-0 rounded-full bg-emerald-400/60"
                         style={{
@@ -437,7 +437,7 @@ export function CropAtmosphereComparison({ analysis }: { analysis: FullAnalysis 
                         }}
                       />
                       <div
-                        className="absolute -top-0.5 h-3 w-1.5 rounded-full bg-amber-300 ring-2 ring-background"
+                        className="absolute -top-0.5 h-3 w-1.5 rounded-full bg-primary ring-2 ring-background"
                         style={{
                           left: `${Math.max(2, Math.min(98, (c.fieldAtmosphere.temperatureC / 45) * 100))}%`,
                         }}
@@ -448,12 +448,12 @@ export function CropAtmosphereComparison({ analysis }: { analysis: FullAnalysis 
                   {/* Water & Rainfall Section */}
                   <div className="space-y-1.5 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-1 font-mono text-xs uppercase tracking-widest text-muted-foreground/80">
+                      <span className="flex items-center gap-1 text-xs text-muted-foreground/80 font-medium">
                         <CloudRain className="size-3 text-cyan-400" /> {t('Water & Irrigation')}
                       </span>
                       <span
                         className={cn(
-                          'rounded px-1.5 py-0.5 text-xs font-medium uppercase',
+                          'rounded px-1.5 py-0.5 text-xs font-medium',
                           c.crossCheck.waterDeficitMm === 0
                             ? 'bg-emerald-400/10 text-emerald-300'
                             : 'bg-rose-400/10 text-rose-300'
@@ -465,20 +465,20 @@ export function CropAtmosphereComparison({ analysis }: { analysis: FullAnalysis 
 
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-muted-foreground">{t('Optimal Water:')}</span>
-                      <span className="font-mono text-foreground">
+                      <span className="tabular-nums text-foreground">
                         {waterEnvelope[1]} – {waterEnvelope[2]} mm
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-muted-foreground">{t('Field Season Rain:')}</span>
-                      <span className="font-mono text-foreground">
+                      <span className="tabular-nums text-foreground">
                         {number(c.fieldAtmosphere.rainfallMm)} mm
                       </span>
                     </div>
                     {c.crossCheck.waterDeficitMm > 0 && (
                       <div className="flex items-center justify-between text-xs text-rose-300">
                         <span>{t('Irrigation needed:')}</span>
-                        <span className="font-mono font-medium">
+                        <span className="tabular-nums font-medium">
                           +{number(c.crossCheck.waterDeficitMm)} mm
                         </span>
                       </div>
@@ -487,7 +487,7 @@ export function CropAtmosphereComparison({ analysis }: { analysis: FullAnalysis 
 
                   {/* Soil & Nutrient Impact */}
                   <div className="space-y-1.5 text-xs">
-                    <span className="flex items-center gap-1 font-mono text-xs uppercase tracking-widest text-muted-foreground/80">
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground/80 font-medium">
                       <Layers className="size-3 text-emerald-400" /> {t('Soil & Nutrients')}
                     </span>
                     <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
@@ -497,12 +497,12 @@ export function CropAtmosphereComparison({ analysis }: { analysis: FullAnalysis 
                           'text-xs font-normal',
                           isFixer
                             ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200'
-                            : 'border-white/10 text-muted-foreground'
+                            : 'border-border text-muted-foreground'
                         )}
                       >
                         {isFixer ? t('✓ Nitrogen Fixer (+Soil)') : t('Nitrogen Depleter')}
                       </Badge>
-                      <Badge variant="outline" className="border-white/10 text-xs font-normal text-muted-foreground">
+                      <Badge variant="outline" className="border-border text-xs font-normal text-muted-foreground">
                         {t('Root:')} {t(c.cropRequirements.rootDepth)}
                       </Badge>
                       {c.crossCheck.soilTextureMatch && (
@@ -514,19 +514,19 @@ export function CropAtmosphereComparison({ analysis }: { analysis: FullAnalysis 
                   </div>
 
                   {/* Benefits description */}
-                  <div className="rounded border border-white/5 bg-white/[0.02] p-2 text-xs text-muted-foreground">
+                  <div className="rounded border border-border bg-subtle/50 p-2 text-xs text-muted-foreground">
                     {t(c.benefits)}
                   </div>
                 </div>
 
                 {/* Footer status */}
-                <div className="mt-4 border-t border-white/10 pt-2 text-xs text-muted-foreground">
+                <div className="mt-4 border-t border-border pt-2 text-xs text-muted-foreground">
                   {c.crossCheck.isPlantableNow ? (
                     <span className="text-emerald-300">
                       ● {t('Currently in the planting window for your field.')}
                     </span>
                   ) : (
-                    <span className="text-amber-300/80">
+                    <span className="text-foreground/80">
                       ○ {t('Next planting window begins in {months} month(s).', { months: c.crossCheck.monthsUntilPlant })}
                     </span>
                   )}
@@ -539,7 +539,7 @@ export function CropAtmosphereComparison({ analysis }: { analysis: FullAnalysis 
 
       {/* Comparative Bar Chart Card */}
       {chartData.length > 0 && (
-        <Card className="border-white/10 bg-card/50 p-4 sm:p-6">
+        <Card className="border-border bg-card/50 p-4 sm:p-6">
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h3 className="text-base font-medium text-foreground">{t('Atmospheric Fit Comparison')}</h3>
@@ -551,21 +551,21 @@ export function CropAtmosphereComparison({ analysis }: { analysis: FullAnalysis 
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                <XAxis dataKey="name" stroke="#94a3b8" fontSize={12} tickLine={false} />
-                <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <XAxis dataKey="name" stroke="var(--muted-foreground)" fontSize={12} tickLine={false} />
+                <YAxis stroke="var(--muted-foreground)" fontSize={11} tickLine={false} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: 'rgba(0,0,0,0.85)',
-                    borderColor: 'rgba(255,255,255,0.15)',
+                    backgroundColor: 'var(--popover)',
+                    borderColor: 'var(--border)',
                     borderRadius: '8px',
                     fontSize: '11px',
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }} />
-                <Bar dataKey="Thermal Suitability" fill="#fbbf24" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Water Suitability" fill="#38bdf8" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Water Deficit (mm)" fill="#f43f5e" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Thermal Suitability" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Water Suitability" fill="var(--chart-2)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Water Deficit (mm)" fill="var(--chart-5)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

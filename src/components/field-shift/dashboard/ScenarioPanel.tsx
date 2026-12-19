@@ -25,15 +25,15 @@ function RiskBar({ label, base, now }: { label: string; base: number; now: numbe
   const { t, number } = useTranslation();
   return (
     <div className="space-y-1">
-      <div className="flex items-center justify-between font-mono text-xs uppercase tracking-widest text-muted-foreground">
+      <div className="flex items-center justify-between text-xs text-muted-foreground font-medium">
         <span>{t(label)}</span>
         <span className="tabular-nums">{number(base)} → {number(now)}</span>
       </div>
-      <div className="relative h-2 overflow-hidden rounded-full bg-white/5">
-        <div className="absolute inset-y-0 left-0 bg-white/20" style={{ width: `${base}%` }} />
+      <div className="relative h-2 overflow-hidden rounded-full bg-subtle shadow-[var(--as-elevation-shadow-inset)]">
+        <div className="absolute inset-y-0 left-0 bg-foreground/15" style={{ width: `${base}%` }} />
         <div
-          className={cn('absolute inset-y-0 left-0 opacity-80', now > base ? 'bg-rose-400' : 'bg-emerald-400')}
-          style={{ width: `${now}%`, mixBlendMode: 'screen' }}
+          className={cn('absolute inset-y-0 left-0 rounded-full', now > base ? 'bg-critical' : 'bg-success')}
+          style={{ width: `${now}%` }}
         />
       </div>
     </div>
@@ -91,7 +91,7 @@ export function ScenarioPanel({ analysis }: { analysis: FullAnalysis }) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-light tracking-wide text-amber-100">{t('What if the season changes?')}</h2>
+        <h2 className="text-xl font-semibold tracking-tight text-foreground">{t('What if the season changes?')}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {t('Shift the observed NASA POWER year and the same scoring engine re-runs instantly. This is a stress test, not a forecast.')}
         </p>
@@ -101,15 +101,15 @@ export function ScenarioPanel({ analysis }: { analysis: FullAnalysis }) {
       <Card className="grid gap-6 p-5 sm:grid-cols-2">
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="flex items-center gap-2 text-sm"><Thermometer className="size-4 text-amber-300" />{t('Warmer by')}</span>
-            <span className="font-mono text-sm tabular-nums">+{number(tempC, { maximumFractionDigits: 1 })} °C</span>
+            <span className="flex items-center gap-2 text-sm"><Thermometer className="size-4 text-foreground" />{t('Warmer by')}</span>
+            <span className="text-sm tabular-nums">+{number(tempC, { maximumFractionDigits: 1 })} °C</span>
           </div>
           <Slider min={0} max={4} step={0.5} value={[tempC]} onValueChange={v => setTempC(v[0] ?? 0)} />
         </div>
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="flex items-center gap-2 text-sm"><CloudRain className="size-4 text-cyan-300" />{t('Rainfall change')}</span>
-            <span className="font-mono text-sm tabular-nums">{rainPct > 0 ? '+' : ''}{number(rainPct)} %</span>
+            <span className="flex items-center gap-2 text-sm"><CloudRain className="size-4 text-info" />{t('Rainfall change')}</span>
+            <span className="text-sm tabular-nums">{rainPct > 0 ? '+' : ''}{number(rainPct)} %</span>
           </div>
           <Slider min={-40} max={40} step={5} value={[rainPct]} onValueChange={v => setRainPct(v[0] ?? 0)} />
         </div>
@@ -124,18 +124,18 @@ export function ScenarioPanel({ analysis }: { analysis: FullAnalysis }) {
 
       {/* Ranking shift */}
       <Card className="overflow-x-auto p-5">
-        <div className="mb-3 font-mono text-xs uppercase tracking-widest text-muted-foreground">
+        <div className="mb-3 text-xs text-muted-foreground font-medium">
           {t('Top crops under this scenario')}
         </div>
         <table className="w-full min-w-[420px] text-sm">
-          <thead className="text-left font-mono text-xs uppercase tracking-widest text-muted-foreground">
+          <thead className="text-left text-xs text-muted-foreground font-medium">
             <tr><th className="py-1">#</th><th>{t('Crop')}</th><th className="text-right">{t('Today')}</th><th className="text-right">{t('Scenario')}</th><th className="text-right">Δ</th></tr>
           </thead>
           <tbody>
             {result.recommendations.map(r => {
               const was = baseRank.get(r.crop);
               return (
-                <tr key={r.crop} className="border-t border-white/5">
+                <tr key={r.crop} className="border-t border-border">
                   <td className="py-2 tabular-nums">{r.rank}</td>
                   <td>{t(r.crop)}</td>
                   <td className="text-right tabular-nums">{was ? number(was.score) : '—'}</td>
@@ -150,19 +150,19 @@ export function ScenarioPanel({ analysis }: { analysis: FullAnalysis }) {
 
       {/* Robustness */}
       <Card className="overflow-x-auto p-5">
-        <div className="mb-1 flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-emerald-200">
+        <div className="mb-1 flex items-center gap-2 text-xs text-emerald-200 font-medium">
           <ShieldCheck className="size-3.5" />{t('Most climate-robust crops')}
         </div>
         <p className="mb-3 text-xs text-muted-foreground">
           {t('Every crop is scored under 9 climate cases (0 / +1 / +2 °C × 20 % drier / same / 20 % wetter). Ranked by worst case: the crop that holds up in a bad year.')}
         </p>
         <table className="w-full min-w-[480px] text-sm">
-          <thead className="text-left font-mono text-xs uppercase tracking-widest text-muted-foreground">
+          <thead className="text-left text-xs text-muted-foreground font-medium">
             <tr><th className="py-1">{t('Crop')}</th><th className="text-right">{t('Today')}</th><th className="text-right">{t('Worst case')}</th><th className="text-right">{t('Spread')}</th><th>{t('Weakest when')}</th></tr>
           </thead>
           <tbody>
             {topRobust.map(r => (
-              <tr key={r.crop} className="border-t border-white/5">
+              <tr key={r.crop} className="border-t border-border">
                 <td className="py-2">{t(r.crop)}</td>
                 <td className="text-right tabular-nums">{number(r.base)}</td>
                 <td className="text-right tabular-nums text-emerald-200">{number(r.worst)}</td>

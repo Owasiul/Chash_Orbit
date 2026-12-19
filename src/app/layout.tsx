@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Noto_Sans_Bengali } from "next/font/google";
+import { Manrope, Space_Mono, Noto_Sans_Bengali } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import { AsterRuntime } from "@/components/aster-runtime";
 import { LocaleProvider } from "@/lib/locale";
 import { getRequestLocale } from "@/lib/locale-server";
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Aster typography: Manrope for interface text, Space Mono for measurements.
+const manrope = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const notoBengali = Noto_Sans_Bengali({
@@ -15,10 +18,23 @@ const notoBengali = Noto_Sans_Bengali({
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const spaceMono = Space_Mono({
+  variable: "--font-space-mono",
+  weight: ["400", "700"],
   subsets: ["latin"],
+  display: "swap",
 });
+
+// Applies the saved theme before first paint (light by default) so the page
+// never flashes the wrong colors. Kept in sync with src/lib/theme.ts.
+const THEME_INIT_SCRIPT = `
+  try {
+    var t = localStorage.getItem('chash-orbit-theme');
+    document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+  } catch (e) {
+    document.documentElement.setAttribute('data-theme', 'light');
+  }
+`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
@@ -63,12 +79,14 @@ export default async function RootLayout({
     <html
       lang={locale}
       dir="ltr"
-      className="dark starfield notranslate"
+      data-theme="light"
+      className={`notranslate ${manrope.variable} ${spaceMono.variable} ${notoBengali.variable}`}
       translate="no"
       suppressHydrationWarning
     >
       <head>
         <meta name="google" content="notranslate" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -93,11 +111,12 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${notoBengali.variable} antialiased bg-background text-foreground min-h-screen flex flex-col`}
+        className={`antialiased bg-background text-foreground min-h-screen flex flex-col`}
       >
         <LocaleProvider initialLocale={locale}>
           {children}
           <Toaster />
+          <AsterRuntime />
         </LocaleProvider>
       </body>
     </html>

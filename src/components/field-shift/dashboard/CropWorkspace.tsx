@@ -41,11 +41,11 @@ type AnalysisOutcome = 'ok' | 'error' | 'skipped';
 
 // Shared card chrome for the redesigned surface language.
 const SURFACE =
-  'rounded-2xl border border-stone-300/[0.08] bg-stone-900/40 backdrop-blur-sm';
+  'rounded-2xl border border-border bg-card backdrop-blur-sm';
 
 // Mono micro-labels used across section headers and data footers.
-const MICROLABEL = 'font-mono text-xs uppercase tracking-[0.18em]';
-const FOOTER_LABEL = 'font-mono text-xs uppercase tracking-wider text-stone-500';
+const MICROLABEL = ' text-xs font-medium';
+const FOOTER_LABEL = ' text-xs text-muted-foreground font-medium';
 
 function clampPct(value: number | null | undefined): number {
   return typeof value === 'number' && Number.isFinite(value)
@@ -68,19 +68,19 @@ const TONE_STYLE: Record<
 > = {
   good: {
     text: 'text-emerald-300',
-    bar: 'bg-gradient-to-r from-emerald-500/80 to-emerald-300',
+    bar: 'bg-success',
     dot: 'bg-emerald-400',
     chip: 'border-emerald-400/25 bg-emerald-400/10 text-emerald-200',
   },
   mid: {
-    text: 'text-amber-300',
-    bar: 'bg-gradient-to-r from-amber-500/80 to-amber-300',
-    dot: 'bg-amber-400',
-    chip: 'border-amber-400/25 bg-amber-400/10 text-amber-200',
+    text: 'text-foreground',
+    bar: 'bg-foreground',
+    dot: 'bg-primary',
+    chip: 'border-border bg-subtle text-foreground',
   },
   bad: {
     text: 'text-rose-300',
-    bar: 'bg-gradient-to-r from-rose-500/80 to-rose-400',
+    bar: 'bg-critical',
     dot: 'bg-rose-400',
     chip: 'border-rose-400/25 bg-rose-400/10 text-rose-200',
   },
@@ -120,16 +120,16 @@ function FitRail({
   return (
     <div className="space-y-1.5">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="font-mono text-xs uppercase tracking-[0.16em] text-stone-400">
+        <span className="text-xs text-muted-foreground font-medium">
           {t(label)}
         </span>
         <span
-          className={cn('font-mono text-xs font-medium tabular-nums', tone.text)}
+          className={cn('text-xs font-medium tabular-nums', tone.text)}
         >
           {safe == null ? '—' : number(safe)}
         </span>
       </div>
-      <div className="h-1 w-full overflow-hidden rounded-full bg-white/[0.06]">
+      <div className="h-1 w-full overflow-hidden rounded-full bg-subtle">
         <motion.div
           initial={{ width: 0 }}
           animate={{ width: `${safe == null ? 0 : Math.max(3, safe)}%` }}
@@ -179,16 +179,15 @@ function ScoreGauge({ value }: { value: number | null }) {
     >
       <defs>
         <linearGradient id={gradId} x1="0%" y1="100%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#d97706" />
-          <stop offset="55%" stopColor="#f59e0b" />
-          <stop offset="100%" stopColor="#fcd34d" />
+          <stop offset="0%" stopColor="var(--foreground)" />
+          <stop offset="100%" stopColor="var(--foreground)" />
         </linearGradient>
       </defs>
       {/* track */}
       <path
         d={arc}
         fill="none"
-        stroke="rgba(231,229,228,0.08)"
+        stroke="var(--as-semantic-color-surface-subtle)"
         strokeWidth={stroke}
         strokeLinecap="round"
       />
@@ -200,7 +199,7 @@ function ScoreGauge({ value }: { value: number | null }) {
           y1={t.a.y}
           x2={t.b.x}
           y2={t.b.y}
-          stroke="rgba(168,162,158,0.35)"
+          stroke="var(--muted-foreground)"
           strokeWidth={1.25}
           strokeLinecap="round"
         />
@@ -214,7 +213,6 @@ function ScoreGauge({ value }: { value: number | null }) {
         strokeLinecap="round"
         style={{
           strokeDasharray: arcLen,
-          filter: 'drop-shadow(0 0 7px rgba(245,158,11,0.35))',
         }}
         initial={{ strokeDashoffset: arcLen }}
         animate={{ strokeDashoffset: arcLen * (1 - (safe ?? 0) / 100) }}
@@ -226,10 +224,9 @@ function ScoreGauge({ value }: { value: number | null }) {
           cx={tip.x}
           cy={tip.y}
           r={4.5}
-          fill="#fbbf24"
-          stroke="#1c1917"
+          fill="var(--foreground)"
+          stroke="var(--background)"
           strokeWidth={2}
-          style={{ filter: 'drop-shadow(0 0 6px rgba(251,191,36,0.6))' }}
         />
       )}
     </svg>
@@ -266,11 +263,9 @@ function AnalysisHeroCard({
       )}
     >
       {/* ambient corner glow */}
-      <div className="pointer-events-none absolute -right-20 -top-20 size-56 rounded-full bg-amber-500/[0.08] blur-3xl" />
-
       <div className="relative flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-amber-400/10 text-amber-300 ring-1 ring-inset ring-amber-400/25">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-subtle text-foreground ring-1 ring-inset ring-foreground/20">
             <Gauge className="size-4" />
           </div>
           <h3 className="text-sm font-semibold text-foreground">
@@ -279,7 +274,7 @@ function AnalysisHeroCard({
         </div>
         <Badge
           variant="outline"
-          className="max-w-[50%] truncate border-amber-400/30 bg-amber-400/10 font-mono text-xs text-amber-200"
+          className="max-w-[50%] truncate border-border-strong bg-subtle tabular-nums text-xs text-foreground"
         >
           {t(crop)}
         </Badge>
@@ -289,13 +284,13 @@ function AnalysisHeroCard({
       <div className="relative mt-5 self-center">
         <ScoreGauge value={safe} />
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="font-mono text-4xl font-light tabular-nums text-foreground sm:text-[2.75rem]">
+          <span className="text-4xl font-medium tabular-nums text-foreground sm:text-[2.75rem]">
             {display == null ? '—' : number(display)}
             {display != null && (
               <span className="text-lg text-muted-foreground">%</span>
             )}
           </span>
-          <span className="mt-1 font-mono text-xs uppercase tracking-[0.22em] text-stone-500">
+          <span className="mt-1 text-xs text-muted-foreground font-medium">
             {t('Overall fit')}
           </span>
         </div>
@@ -318,8 +313,8 @@ function AnalysisHeroCard({
 
       {/* key agronomic signals */}
       {compatibility?.reasons && compatibility.reasons.length > 0 && (
-        <div className="relative mt-5 flex-1 border-t border-stone-300/[0.07] pt-4">
-          <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground/70">
+        <div className="relative mt-5 flex-1 border-t border-border pt-4">
+          <span className="text-xs text-muted-foreground/70 font-medium">
             {t('Key Agronomic Signals')}
           </span>
           <ul className="mt-2 space-y-1.5">
@@ -328,7 +323,7 @@ function AnalysisHeroCard({
                 key={idx}
                 className="flex items-start gap-2 text-xs leading-relaxed text-foreground/75"
               >
-                <span className="mt-1.5 size-1 shrink-0 rounded-full bg-amber-400" />
+                <span className="mt-1.5 size-1 shrink-0 rounded-full bg-primary" />
                 <span>{t(r)}</span>
               </li>
             ))}
@@ -356,7 +351,7 @@ function SectionHeading({
   return (
     <div className="mb-5 space-y-1">
       <div className="flex items-center gap-2.5">
-        <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg border border-amber-400/25 bg-amber-400/10 font-mono text-xs font-semibold tabular-nums text-amber-300">
+        <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg border border-border bg-subtle text-xs font-semibold tabular-nums text-foreground">
           {formatNumber(Number(number)).padStart(2, '0')}
         </span>
         <h2
@@ -407,10 +402,10 @@ function ScoreChip({ icon, label, score, color }: ScoreChipProps) {
       {React.cloneElement(icon as React.ReactElement<{ className?: string }>, {
         className: 'size-3.5',
       })}
-      <span className="font-mono text-xs uppercase tracking-widest">
+      <span className="text-xs font-medium">
         {t(label)}
       </span>
-      <span className="font-mono text-base font-light tabular-nums">
+      <span className="text-base font-light tabular-nums">
         {number(score)}
       </span>
     </div>
@@ -445,7 +440,7 @@ function RiskMeter({
           transition={{ delay: i * 0.06, duration: 0.25 }}
           className={cn(
             'h-1.5 flex-1 rounded-full',
-            i < filled ? colorClass : 'bg-white/[0.06]'
+            i < filled ? colorClass : 'bg-subtle'
           )}
         />
       ))}
@@ -489,14 +484,14 @@ function YearCard({
       <Card
         className={cn(
           SURFACE,
-          'h-full p-4 transition-colors hover:border-stone-300/20'
+          'h-full p-4 transition-colors hover:border-border'
         )}
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-xs uppercase tracking-[0.18em] text-stone-500">
+          <span className="text-xs text-muted-foreground font-medium">
             {t('Year {year}', { year: number(year) })}
           </span>
-          <span className="font-mono text-2xl font-light tabular-nums text-amber-300">
+          <span className="text-2xl font-medium tabular-nums text-foreground">
             {number(score)}
           </span>
         </div>
@@ -504,7 +499,7 @@ function YearCard({
           {t(crop)}
         </div>
         {(plantingSeason || harvestSeason) && (
-          <p className="mt-1 font-mono text-xs uppercase tracking-wide text-muted-foreground/80">
+          <p className="mt-1 text-xs text-muted-foreground/80 font-medium">
             {t('Plant')} {t(plantingSeason ?? '—')} · {t('Harvest')}{' '}
             {t(harvestSeason ?? '—')}
             {growingDays != null ? ` · ~${number(growingDays)} ${t('d')}` : ''}
@@ -534,14 +529,14 @@ function YearCard({
       {/* Desktop connector: hairline + chevron centred in the 1.5rem gap */}
       {!isLast && (
         <div className="absolute -right-6 top-1/2 z-10 hidden w-6 -translate-y-1/2 items-center md:flex">
-          <span className="h-px flex-1 bg-gradient-to-r from-amber-400/40 to-amber-400/10" />
-          <ChevronRight className="size-4 shrink-0 text-amber-400/70" />
+          <span className="h-px flex-1 bg-foreground" />
+          <ChevronRight className="size-4 shrink-0 text-foreground/70" />
         </div>
       )}
       {/* Mobile connector (stacked) */}
       {!isLast && (
         <div className="my-2.5 flex items-center justify-center md:hidden">
-          <ChevronRight className="size-5 rotate-90 text-amber-400/50" />
+          <ChevronRight className="size-5 rotate-90 text-foreground/50" />
         </div>
       )}
     </motion.div>
@@ -775,14 +770,14 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
     environmentalRiskLevel === 'High'
       ? 'text-rose-400 border-rose-500/30 bg-rose-500/10'
       : environmentalRiskLevel === 'Moderate'
-      ? 'text-amber-300 border-amber-500/30 bg-amber-500/10'
+      ? 'text-foreground border-border-strong bg-subtle'
       : 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10';
   const riskBarClass =
     environmentalRiskLevel === 'High'
-      ? 'bg-gradient-to-r from-rose-500/80 to-rose-400'
+      ? 'bg-critical'
       : environmentalRiskLevel === 'Moderate'
-        ? 'bg-gradient-to-r from-amber-500/80 to-amber-300'
-        : 'bg-gradient-to-r from-emerald-500/80 to-emerald-300';
+        ? 'bg-foreground'
+        : 'bg-success';
 
   const rotationPlan = analysis.rotationPlan;
   const country = analysis.field.country?.trim();
@@ -836,24 +831,21 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
       {/* ══ HERO — workspace header + crop selection ══ */}
       <section
         aria-label={t('Select your crop')}
-        className="relative overflow-hidden rounded-3xl border border-stone-300/[0.08] bg-stone-900/30 p-5 sm:p-7"
+        className="relative overflow-hidden rounded-xl border border-border bg-card p-5 sm:p-7"
       >
         {/* ambient amber glows */}
-        <div className="pointer-events-none absolute -right-24 -top-28 size-72 rounded-full bg-amber-500/[0.09] blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -left-20 size-72 rounded-full bg-amber-600/[0.05] blur-3xl" />
-
         <div className="relative">
           {/* title row */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <div className="flex items-center gap-3">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-amber-400/10 text-amber-300 ring-1 ring-inset ring-amber-400/25">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-subtle text-foreground ring-1 ring-inset ring-foreground/20">
                   <Wheat className="size-5" />
                 </div>
                 <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                   {t('Crop Workspace')}
                 </h1>
-                <span className="inline-flex items-center rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-0.5 font-mono text-xs font-semibold uppercase tracking-wider text-amber-300">
+                <span className="inline-flex items-center rounded-full border border-border-strong bg-subtle px-2.5 py-0.5 text-xs font-semibold text-foreground">
                   {t('One page')}
                 </span>
               </div>
@@ -865,7 +857,7 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
             {/* Live status badge / trigger */}
             <div className="flex items-center gap-2">
               {recalculating ? (
-                <div className="flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1.5 text-xs text-amber-200">
+                <div className="flex items-center gap-1.5 rounded-full border border-border-strong bg-subtle px-3 py-1.5 text-xs text-foreground">
                   <Loader2 className="size-3.5 animate-spin" />
                   <span>{t('Recalculating with NASA data...')}</span>
                 </div>
@@ -874,9 +866,9 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                   variant="outline"
                   size="sm"
                   onClick={openCropDialog}
-                  className="rounded-xl border-stone-300/15 bg-stone-900/60 text-xs hover:border-amber-400/40 hover:bg-amber-400/10 hover:text-amber-200"
+                  className="rounded-xl border-border bg-card text-xs hover:border-foreground hover:bg-subtle hover:text-foreground"
                 >
-                  <Layers className="mr-1.5 size-3.5 text-amber-300" />
+                  <Layers className="mr-1.5 size-3.5 text-foreground" />
                   {t('Manage Crop Mix ({count})', { count: number(evaluatedCrops.length) })}
                 </Button>
               )}
@@ -885,12 +877,12 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
 
           {/* crop search + autocomplete (outside-click closes the dropdown) */}
           <div className="mt-6">
-            <span className={cn(MICROLABEL, 'text-stone-500')}>
+            <span className={cn(MICROLABEL, 'text-muted-foreground')}>
               {t('Select your crop')}
             </span>
             <div ref={searchBoxRef} className="relative mt-2">
               <div className="relative flex items-center">
-                <Search className="pointer-events-none absolute left-4 size-4 text-stone-500" />
+                <Search className="pointer-events-none absolute left-4 size-4 text-muted-foreground" />
                 <Input
                   type="text"
                   value={searchQuery}
@@ -904,7 +896,7 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                   }}
                   placeholder={t('Search crops...')}
                   aria-label={t('Search crops')}
-                  className="h-12 rounded-xl border-stone-300/10 bg-stone-950/50 pl-11 pr-10 text-sm shadow-inner shadow-black/20 backdrop-blur-md transition-all placeholder:text-stone-500 focus-visible:border-amber-400/50 focus-visible:ring-2 focus-visible:ring-amber-400/20"
+                  className="h-12 rounded-xl border-border bg-card pl-11 pr-10 text-sm  backdrop-blur-md transition-all placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-foreground/20"
                 />
                 {searchQuery && (
                   <button
@@ -924,9 +916,9 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
-                    className="absolute z-30 mt-2 w-full overflow-hidden rounded-2xl border border-stone-300/10 bg-stone-900/95 p-2 shadow-2xl shadow-black/50 backdrop-blur-xl"
+                    className="absolute z-30 mt-2 w-full overflow-hidden rounded-2xl border border-border bg-card p-2 shadow-modal shadow-black/50 backdrop-blur-xl"
                   >
-                    <div className={cn(MICROLABEL, 'px-2 py-1 text-stone-500')}>
+                    <div className={cn(MICROLABEL, 'px-2 py-1 text-muted-foreground')}>
                       {t('FAO EcoCrop Matches')}
                     </div>
                     <div className="max-h-60 space-y-1 overflow-y-auto">
@@ -937,10 +929,10 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                             key={crop.id}
                             type="button"
                             onClick={() => void handleSelectCrop(crop.name)}
-                            className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-xs transition-colors hover:bg-amber-400/10"
+                            className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-xs transition-colors hover:bg-subtle"
                           >
                             <div className="flex min-w-0 items-center gap-2">
-                              <Sprout className="size-3.5 shrink-0 text-amber-300" />
+                              <Sprout className="size-3.5 shrink-0 text-foreground" />
                               <span className="truncate font-medium text-foreground">
                                 {t(crop.name)}
                               </span>
@@ -951,16 +943,16 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                             <div className="flex shrink-0 items-center gap-2">
                               <Badge
                                 variant="outline"
-                                className="border-stone-300/15 text-xs capitalize"
+                                className="border-border text-xs capitalize"
                               >
                                 {t(crop.category)}
                               </Badge>
                               {isEvaluated ? (
-                                <span className="font-mono text-xs text-emerald-300">
+                                <span className="tabular-nums text-xs text-emerald-300">
                                   {t('In Mix')}
                                 </span>
                               ) : (
-                                <span className="flex items-center gap-1 font-mono text-xs text-amber-300">
+                                <span className="flex items-center gap-1 tabular-nums text-xs text-foreground">
                                   <Plus className="size-3" />
                                   {t('Add & Analyze')}
                                 </span>
@@ -988,14 +980,14 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                     className={cn(
                       'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200',
                       isSelected
-                        ? 'border border-amber-400/50 bg-amber-400/15 text-amber-100 shadow-[0_0_16px_rgba(251,191,36,0.15)] ring-1 ring-amber-400/30'
-                        : 'border border-stone-300/10 bg-stone-900/50 text-muted-foreground hover:border-stone-300/25 hover:bg-stone-800/50 hover:text-foreground'
+                        ? 'border border-foreground bg-subtle text-foreground ring-1 ring-foreground/20'
+                        : 'border border-border bg-card text-muted-foreground hover:border-border hover:bg-subtle hover:text-foreground'
                     )}
                   >
                     <span
                       className={cn(
                         'size-1.5 rounded-full transition-colors',
-                        isSelected ? 'bg-amber-300' : 'bg-stone-600'
+                        isSelected ? 'bg-primary' : 'bg-border-strong'
                       )}
                     />
                     {t(crop)}
@@ -1007,7 +999,7 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
               <button
                 type="button"
                 onClick={openCropDialog}
-                className="inline-flex items-center gap-1 rounded-full border border-dashed border-stone-300/20 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-amber-400/40 hover:text-amber-200"
+                className="inline-flex items-center gap-1 rounded-full border border-dashed border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
               >
                 <Plus className="size-3" />
                 <span>{t('More crops...')}</span>
@@ -1020,10 +1012,10 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
       {/* ══ FIELD CONTEXT — farm information ══ */}
       <section aria-label={t('Farm information')} className="space-y-3">
         <div className="flex items-center gap-3">
-          <span className={cn(MICROLABEL, 'text-stone-400')}>
+          <span className={cn(MICROLABEL, 'text-muted-foreground')}>
             {t('Farm information')}
           </span>
-          <span className="h-px flex-1 bg-gradient-to-r from-stone-300/15 to-transparent" />
+          <span className="h-px flex-1 bg-border" />
         </div>
 
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -1031,11 +1023,11 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
           <Card
             className={cn(
               SURFACE,
-              'flex flex-col p-4 transition-colors hover:border-stone-300/20'
+              'flex flex-col p-4 transition-colors hover:border-border'
             )}
           >
             <div className="flex items-center gap-2">
-              <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-amber-400/10 text-amber-300 ring-1 ring-inset ring-amber-400/20">
+              <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-subtle text-foreground ring-1 ring-inset ring-foreground/20">
                 <MapPin className="size-3.5" />
               </div>
               <h3 className="text-xs font-semibold text-foreground">
@@ -1055,11 +1047,11 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                   ? ` · ${number(analysis.field.area)} ${t(analysis.field.areaUnit)}`
                   : ''}
               </p>
-              <p className="font-mono text-xs tabular-nums tracking-wide text-stone-500">
+              <p className="text-xs tabular-nums text-muted-foreground">
                 {latLabel}, {lonLabel}
               </p>
             </div>
-            <div className="mt-3 flex items-center gap-2 border-t border-stone-300/[0.07] pt-2.5">
+            <div className="mt-3 flex items-center gap-2 border-t border-border pt-2.5">
               <span className="size-1 shrink-0 rounded-full bg-emerald-400" />
               <span className={FOOTER_LABEL}>
                 {t('NASA Earth Observation coordinates verified')}
@@ -1071,12 +1063,12 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
           <Card
             className={cn(
               SURFACE,
-              'flex flex-col p-4 transition-colors hover:border-stone-300/20'
+              'flex flex-col p-4 transition-colors hover:border-border'
             )}
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
-                <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-amber-400/10 text-amber-300 ring-1 ring-inset ring-amber-400/20">
+                <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-subtle text-foreground ring-1 ring-inset ring-foreground/20">
                   <Layers className="size-3.5" />
                 </div>
                 <h3 className="text-xs font-semibold text-foreground">
@@ -1085,7 +1077,7 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
               </div>
               <Badge
                 variant="outline"
-                className="max-w-[45%] truncate border-amber-400/30 bg-amber-400/10 font-mono text-xs capitalize text-amber-200"
+                className="max-w-[45%] truncate border-border-strong bg-subtle tabular-nums text-xs capitalize text-foreground"
               >
                 {soilLabel}
               </Badge>
@@ -1098,8 +1090,8 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                 {t('Soil information')}
               </p>
             </div>
-            <div className="mt-3 flex items-center gap-2 border-t border-stone-300/[0.07] pt-2.5">
-              <span className="size-1 shrink-0 rounded-full bg-amber-400" />
+            <div className="mt-3 flex items-center gap-2 border-t border-border pt-2.5">
+              <span className="size-1 shrink-0 rounded-full bg-primary" />
               <span className={FOOTER_LABEL}>
                 {t('Soil depth & drainage compatibility evaluated')}
               </span>
@@ -1110,7 +1102,7 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
           <Card
             className={cn(
               SURFACE,
-              'flex flex-col p-4 transition-colors hover:border-stone-300/20'
+              'flex flex-col p-4 transition-colors hover:border-border'
             )}
           >
             <div className="flex items-center justify-between gap-2">
@@ -1125,14 +1117,14 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
               {activeCompatibility?.isPlantableNow ? (
                 <Badge
                   variant="outline"
-                  className="border-emerald-400/40 bg-emerald-400/10 font-mono text-xs text-emerald-200"
+                  className="border-emerald-400/40 bg-emerald-400/10 tabular-nums text-xs text-emerald-200"
                 >
                   {t('Plantable now')}
                 </Badge>
               ) : activeCompatibility?.monthsUntilPlant ? (
                 <Badge
                   variant="outline"
-                  className="border-amber-400/30 bg-amber-400/10 font-mono text-xs text-amber-200"
+                  className="border-border-strong bg-subtle tabular-nums text-xs text-foreground"
                 >
                   {t('Next in {months} mo', {
                     months: number(activeCompatibility.monthsUntilPlant),
@@ -1150,7 +1142,7 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                 {t('Window for {crop}', { crop: t(selectedCrop) })}
               </p>
             </div>
-            <div className="mt-3 flex items-center gap-2 border-t border-stone-300/[0.07] pt-2.5">
+            <div className="mt-3 flex items-center gap-2 border-t border-border pt-2.5">
               <Clock className="size-3 shrink-0 text-cyan-400" />
               <span className={FOOTER_LABEL}>
                 {t('Phenological window aligned with seasonal rainfall')}
@@ -1162,7 +1154,7 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
           <Card
             className={cn(
               SURFACE,
-              'flex flex-col p-4 transition-colors hover:border-stone-300/20'
+              'flex flex-col p-4 transition-colors hover:border-border'
             )}
           >
             <div className="flex items-center justify-between gap-2">
@@ -1177,7 +1169,7 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
               <Badge
                 variant="outline"
                 className={cn(
-                  'shrink-0 font-mono text-xs capitalize',
+                  'shrink-0 tabular-nums text-xs capitalize',
                   IRRIGATION_COLOR[analysis.field.irrigationType ?? 'limited']
                 )}
               >
@@ -1197,7 +1189,7 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                 })}
               </p>
             </div>
-            <div className="mt-3 flex items-center gap-2 border-t border-stone-300/[0.07] pt-2.5">
+            <div className="mt-3 flex items-center gap-2 border-t border-border pt-2.5">
               <span className="size-1 shrink-0 rounded-full bg-blue-400" />
               <span className={FOOTER_LABEL}>
                 {t('NASA POWER rainfall and modelled soil moisture')}
@@ -1230,28 +1222,28 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
             <Card
               className={cn(
                 SURFACE,
-                'p-4 transition-all hover:border-amber-400/20 sm:p-5'
+                'p-4 transition-all hover:border-border sm:p-5'
               )}
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-amber-400/10 text-amber-300 ring-1 ring-inset ring-amber-400/20">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-subtle text-foreground ring-1 ring-inset ring-foreground/20">
                     <Sun className="size-4" />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">
                     {t('Climate suitability')}
                   </h3>
                 </div>
-                <span className="font-mono text-2xl font-light tabular-nums text-amber-300">
+                <span className="text-2xl font-medium tabular-nums text-foreground">
                   {climateFit == null ? '—' : `${number(climateFit)}%`}
                 </span>
               </div>
-              <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+              <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-subtle">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${clampPct(climateFit)}%` }}
                   transition={{ duration: 0.8, ease: 'easeOut' }}
-                  className="h-full rounded-full bg-gradient-to-r from-amber-500/80 to-amber-300"
+                  className="h-full rounded-full bg-foreground"
                 />
               </div>
               {climateFit != null && (
@@ -1279,16 +1271,16 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                     {t('Soil suitability')}
                   </h3>
                 </div>
-                <span className="font-mono text-2xl font-light tabular-nums text-emerald-300">
+                <span className="text-2xl font-medium tabular-nums text-emerald-300">
                   {soilFit == null ? '—' : `${number(soilFit)}%`}
                 </span>
               </div>
-              <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+              <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-subtle">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${clampPct(soilFit)}%` }}
                   transition={{ duration: 0.8, ease: 'easeOut' }}
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-500/80 to-emerald-300"
+                  className="h-full rounded-full bg-success"
                 />
               </div>
               {soilFit != null && (
@@ -1318,7 +1310,7 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                 </div>
                 <Badge
                   variant="outline"
-                  className={cn('font-mono text-xs', environmentalRiskColor)}
+                  className={cn('tabular-nums text-xs', environmentalRiskColor)}
                 >
                   {t(environmentalRiskLevel)} {t('Risk')}
                 </Badge>
@@ -1347,16 +1339,16 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                     {t('Yield estimation')}
                   </h3>
                 </div>
-                <span className="font-mono text-2xl font-light tabular-nums text-cyan-300">
+                <span className="text-2xl font-medium tabular-nums text-cyan-300">
                   {overallFit == null ? '—' : `${number(overallFit)} / 100`}
                 </span>
               </div>
-              <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+              <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-subtle">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${clampPct(overallFit)}%` }}
                   transition={{ duration: 0.8, ease: 'easeOut' }}
-                  className="h-full rounded-full bg-gradient-to-r from-cyan-500/80 to-cyan-300"
+                  className="h-full rounded-full bg-info"
                 />
               </div>
               {overallFit != null && (
@@ -1371,12 +1363,12 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
             {/* Dimensional breakdown — full width of the right column */}
             <Card className={cn(SURFACE, 'p-4 sm:col-span-2 sm:p-5')}>
               <div className="flex items-center justify-between gap-2">
-                <span className={cn(MICROLABEL, 'text-stone-400')}>
+                <span className={cn(MICROLABEL, 'text-muted-foreground')}>
                   {t('Dimensional breakdown')}
                 </span>
                 <Badge
                   variant="outline"
-                  className="max-w-[40%] truncate border-stone-300/15 font-mono text-xs text-stone-400"
+                  className="max-w-[40%] truncate border-border tabular-nums text-xs text-muted-foreground"
                 >
                   {t(selectedCrop)}
                 </Badge>
@@ -1397,11 +1389,11 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
           <Accordion type="single" collapsible className="w-full">
             <AccordionItem
               value="detailed-crops"
-              className="rounded-2xl border border-stone-300/[0.08] bg-stone-900/30 px-4 sm:px-5"
+              className="rounded-2xl border border-border bg-card px-4 sm:px-5"
             >
-              <AccordionTrigger className="gap-2 py-4 text-xs font-mono uppercase tracking-[0.14em] text-amber-200/90 hover:no-underline">
+              <AccordionTrigger className="gap-2 py-4 text-xs text-foreground/90 hover:no-underline font-medium">
                 <div className="flex items-center gap-2">
-                  <Info className="size-3.5 text-amber-400" />
+                  <Info className="size-3.5 text-foreground" />
                   <span>
                     {t('View detailed dimensional scores & "Why this score" rationale')}
                   </span>
@@ -1415,8 +1407,8 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                       className={cn(
                         'rounded-xl border p-3.5 transition-colors sm:p-4',
                         c.crop.toLowerCase() === selectedCrop.toLowerCase()
-                          ? 'border-amber-400/30 bg-amber-400/[0.05]'
-                          : 'border-stone-300/[0.07] bg-white/[0.02] hover:border-stone-300/15'
+                          ? 'border-border-strong bg-subtle/60'
+                          : 'border-border bg-subtle/50 hover:border-border'
                       )}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1424,14 +1416,14 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                           <button
                             type="button"
                             onClick={() => setSelectedCropPreference(c.crop)}
-                            className="text-sm font-medium text-foreground underline-offset-2 transition-colors hover:text-amber-200 hover:underline"
+                            className="text-sm font-medium text-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
                           >
                             {t(c.crop)}
                           </button>
                           {i === 0 && (
                             <Badge
                               variant="outline"
-                              className="border-amber-400/40 bg-amber-400/10 text-xs text-amber-200"
+                              className="border-foreground bg-subtle text-xs text-foreground"
                             >
                               {t('Top fit')}
                             </Badge>
@@ -1445,7 +1437,7 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                             </Badge>
                           )}
                         </div>
-                        <span className="font-mono text-lg font-light tabular-nums text-amber-300">
+                        <span className="text-lg font-medium tabular-nums text-foreground">
                           {number(c.overallFit)}
                         </span>
                       </div>
@@ -1459,8 +1451,8 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                       </div>
 
                       {c.reasons && c.reasons.length > 0 && (
-                        <div className="mt-3.5 space-y-1.5 border-t border-stone-300/[0.07] pt-2.5">
-                          <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground/70">
+                        <div className="mt-3.5 space-y-1.5 border-t border-border pt-2.5">
+                          <span className="text-xs text-muted-foreground/70 font-medium">
                             {t('Key Agronomic Signals')}
                           </span>
                           <ul className="space-y-1">
@@ -1469,7 +1461,7 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                                 key={idx}
                                 className="flex items-start gap-1.5 text-xs text-foreground/80"
                               >
-                                <span className="mt-1.5 size-1 shrink-0 rounded-full bg-amber-400" />
+                                <span className="mt-1.5 size-1 shrink-0 rounded-full bg-primary" />
                                 <span>{t(r)}</span>
                               </li>
                             ))}
@@ -1482,11 +1474,11 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
 
                 {/* Top recommended candidates */}
                 {analysis.recommendations && analysis.recommendations.length > 0 && (
-                  <div className="mt-2 border-t border-stone-300/[0.08] pt-4">
+                  <div className="mt-2 border-t border-border pt-4">
                     <div
                       className={cn(
                         MICROLABEL,
-                        'mb-2.5 flex items-center gap-1.5 text-amber-200/80'
+                        'mb-2.5 flex items-center gap-1.5 text-foreground/80'
                       )}
                     >
                       <Sprout className="size-3" />
@@ -1496,9 +1488,9 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                       {analysis.recommendations.slice(0, 4).map(r => (
                         <div
                           key={r.crop}
-                          className="flex items-start gap-3 rounded-xl border border-stone-300/[0.07] bg-white/[0.02] p-3 text-xs transition-colors hover:border-amber-400/20"
+                          className="flex items-start gap-3 rounded-xl border border-border bg-subtle/50 p-3 text-xs transition-colors hover:border-border"
                         >
-                          <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-lg bg-amber-400/10 font-mono text-xs font-semibold tabular-nums text-amber-300 ring-1 ring-inset ring-amber-400/20">
+                          <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-lg bg-subtle text-xs font-semibold tabular-nums text-foreground ring-1 ring-inset ring-foreground/20">
                             {number(r.rank)}
                           </span>
                           <div className="min-w-0 flex-1">
@@ -1506,7 +1498,7 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                               <span className="truncate font-medium text-foreground">
                                 {t(r.crop)}
                               </span>
-                              <span className="font-mono tabular-nums text-amber-300/90">
+                              <span className="tabular-nums text-foreground/90">
                                 {number(r.score)}
                               </span>
                             </div>
@@ -1535,23 +1527,23 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
         />
 
         {/* Selected crop banner */}
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl border border-amber-400/20 bg-gradient-to-r from-amber-400/[0.07] to-transparent px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl bg-subtle px-4 py-3">
           <div className="flex flex-wrap items-center gap-2">
-            <Sprout className="size-4 shrink-0 text-amber-300" />
+            <Sprout className="size-4 shrink-0 text-foreground" />
             <span className="text-xs text-muted-foreground">
               {t('Farming guidance tailored for:')}
             </span>
-            <span className="text-sm font-semibold text-amber-200">
+            <span className="text-sm font-semibold text-foreground">
               {t(selectedCrop)}
             </span>
             <Badge
               variant="outline"
-              className="border-stone-300/15 text-xs capitalize"
+              className="border-border text-xs capitalize"
             >
               {soilLabel} · {t(analysis.field.irrigationType ?? 'limited')}
             </Badge>
           </div>
-          <span className="font-mono text-xs tabular-nums text-stone-400">
+          <span className="text-xs tabular-nums text-muted-foreground">
             {number(farmingStages.length)} {t('actionable stages')}
           </span>
         </div>
@@ -1561,7 +1553,7 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
           {/* the rail */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-5 left-[13px] top-5 w-px bg-gradient-to-b from-amber-400/50 via-amber-400/15 to-transparent"
+            className="pointer-events-none absolute bottom-5 left-[13px] top-5 w-px bg-border"
           />
           {farmingStages.map((stage, idx) => (
             <motion.div
@@ -1572,14 +1564,14 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
               className="flex items-start gap-4 sm:gap-5"
             >
               {/* timeline node */}
-              <div className="relative z-10 flex size-7 shrink-0 items-center justify-center rounded-full border border-amber-400/40 bg-stone-950 font-mono text-xs font-semibold tabular-nums text-amber-200 shadow-[0_0_14px_rgba(251,191,36,0.18)]">
+              <div className="relative z-10 flex size-7 shrink-0 items-center justify-center rounded-full border border-foreground bg-card text-xs font-semibold tabular-nums text-foreground">
                 {number(stage.step)}
               </div>
 
               <Card
                 className={cn(
                   SURFACE,
-                  'min-w-0 flex-1 p-4 transition-all hover:border-amber-400/20 sm:p-5'
+                  'min-w-0 flex-1 p-4 transition-all hover:border-border sm:p-5'
                 )}
               >
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
@@ -1594,14 +1586,14 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                   <div className="flex shrink-0 flex-wrap items-center gap-2">
                     <Badge
                       variant="outline"
-                      className="border-stone-300/15 font-mono text-xs tabular-nums text-stone-300"
+                      className="border-border text-xs tabular-nums text-muted-foreground"
                     >
                       <Clock className="mr-1 size-3" />
                       {t(stage.duration)}
                     </Badge>
                     <Badge
                       variant="outline"
-                      className="border-amber-400/30 bg-amber-400/10 font-mono text-xs text-amber-200"
+                      className="border-border-strong bg-subtle tabular-nums text-xs text-foreground"
                     >
                       {t('Focus')}: {t(stage.criticalFocus)}
                     </Badge>
@@ -1623,8 +1615,8 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
 
                 {/* Agronomic pro tips */}
                 {stage.tips && stage.tips.length > 0 && (
-                  <div className="mt-3.5 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] p-3">
-                    <div className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-amber-300">
+                  <div className="mt-3.5 rounded-xl border border-border bg-subtle/60 p-3">
+                    <div className="flex items-center gap-1.5 text-xs text-foreground font-medium">
                       <Sparkle className="size-3" />
                       <span>{t('Agronomic Pro Tip')}</span>
                     </div>
@@ -1649,10 +1641,10 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
 
       {/* ══ DIALOG: manage & recalculate crop mix ══ */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto border-stone-300/10 bg-background/95 backdrop-blur-xl sm:max-w-lg">
+        <DialogContent className="max-h-[85vh] overflow-y-auto border-border bg-background/95 backdrop-blur-xl sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-foreground">
-              <Sprout className="size-5 text-amber-300" />
+              <Sprout className="size-5 text-foreground" />
               {t('dashboard.edit-crops-you-re-considering')}
             </DialogTitle>
             <DialogDescription>
@@ -1660,24 +1652,24 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
             </DialogDescription>
           </DialogHeader>
 
-          <Separator className="bg-stone-300/10" />
+          <Separator />
 
           <div className="space-y-4">
             {/* Search bar inside dialog */}
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-stone-500" />
+              <Search className="absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={catalogFilter}
                 onChange={e => setCatalogFilter(e.target.value)}
                 placeholder={t('Search 60+ crops (e.g. Barley, Chickpea, Banana, Cotton)...')}
                 aria-label={t('Search crops')}
-                className="h-9 rounded-xl border-stone-300/10 bg-stone-950/50 pl-9 text-xs focus-visible:border-amber-400/50 focus-visible:ring-1 focus-visible:ring-amber-400/20"
+                className="h-9 rounded-xl border-border bg-card pl-9 text-xs focus-visible:border-foreground focus-visible:ring-1 focus-visible:ring-foreground/20"
               />
             </div>
 
             {/* Currently selected */}
             <div>
-              <span className={cn(MICROLABEL, 'text-stone-500')}>
+              <span className={cn(MICROLABEL, 'text-muted-foreground')}>
                 {t('dashboard.selected-count', { count: number(desired.length) })}
               </span>
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -1686,7 +1678,7 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                     key={c}
                     type="button"
                     onClick={() => toggleDesiredCrop(c)}
-                    className="group inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-1 text-xs font-medium text-amber-100 transition-colors hover:bg-amber-400/25"
+                    className="group inline-flex items-center gap-1.5 rounded-full border border-foreground bg-subtle px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-subtle"
                   >
                     <Check className="size-3" />
                     {t(c)}
@@ -1704,7 +1696,7 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
             {/* Top recommended */}
             {extraRecs.length > 0 && !catalogFilter && (
               <div>
-                <span className={cn(MICROLABEL, 'text-stone-500')}>
+                <span className={cn(MICROLABEL, 'text-muted-foreground')}>
                   {t('Recommended for your field')}
                 </span>
                 <div className="mt-2 flex flex-wrap gap-1.5">
@@ -1713,7 +1705,7 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                       key={c}
                       type="button"
                       onClick={() => toggleDesiredCrop(c)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-stone-300/10 bg-white/[0.03] px-2.5 py-1 text-xs text-foreground/80 transition-colors hover:border-amber-400/40 hover:bg-amber-400/10 hover:text-amber-100"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-subtle/50 px-2.5 py-1 text-xs text-foreground/80 transition-colors hover:border-foreground hover:bg-subtle hover:text-foreground"
                     >
                       <Plus className="size-3" />
                       {t(c)}
@@ -1726,7 +1718,7 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
             {/* Full FAO catalog pool */}
             <div>
               <div className="flex items-center justify-between">
-                <span className={cn(MICROLABEL, 'text-stone-500')}>
+                <span className={cn(MICROLABEL, 'text-muted-foreground')}>
                   {catalogFilter
                     ? t('Search Results ({count})', { count: number(filteredCatalog.length) })
                     : t('FAO EcoCrop Catalog')}
@@ -1735,7 +1727,7 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                   {number(allCropNames.length)} {t('crops total')}
                 </span>
               </div>
-              <div className="mt-2 max-h-48 overflow-y-auto rounded-xl border border-stone-300/[0.07] bg-white/[0.02] p-2.5">
+              <div className="mt-2 max-h-48 overflow-y-auto rounded-xl border border-border bg-subtle/50 p-2.5">
                 <div className="flex flex-wrap gap-1.5">
                   {filteredCatalog.map(c => (
                     <button
@@ -1746,8 +1738,8 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                       className={cn(
                         'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition-colors',
                         desired.includes(c)
-                          ? 'border-amber-400/40 bg-amber-400/10 text-amber-100'
-                          : 'border-stone-300/10 bg-white/[0.03] text-muted-foreground hover:border-stone-300/25 hover:text-foreground'
+                          ? 'border-foreground bg-subtle text-foreground'
+                          : 'border-border bg-subtle/50 text-muted-foreground hover:border-border hover:text-foreground'
                       )}
                     >
                       {t(c)}
@@ -1767,7 +1759,7 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
-                    className="inline-flex items-center gap-1.5 text-amber-200"
+                    className="inline-flex items-center gap-1.5 text-foreground"
                   >
                     <Loader2 className="size-3.5 animate-spin" />
                     {t('Recalculating...')}
@@ -1786,7 +1778,7 @@ export function CropWorkspace({ analysis }: { analysis: FullAnalysis }) {
               <Button
                 onClick={handleApplyCropMix}
                 disabled={desired.length === 0}
-                className="rounded-xl bg-amber-400 text-xs font-medium text-black shadow-[0_0_18px_rgba(251,191,36,0.25)] hover:bg-amber-300"
+                className="rounded-xl bg-primary text-xs font-medium text-primary-foreground hover:bg-primary"
               >
                 {t('Apply & Recalculate')}
               </Button>
