@@ -21,7 +21,7 @@ export interface TopographyAnalysis {
   aspectDeg: number;                  // 0 - 360°
   drainageClass: DrainageClass;
   terrainRoughness: TerrainRoughness;
-  source: "SRTM_30M" | "SRTM_90M" | "DEMO";
+  source: "SRTM_30M" | "SRTM_90M";
   status: "live" | "cached" | "fallback" | "unavailable";
   attribution: string;
   resolution: string;
@@ -107,37 +107,6 @@ export function calculateSlopeAndAspect(
   };
 }
 
-/** Deterministic synthetic topography when offline / demo */
-export function demoTopography(latitude: number, longitude: number): TopographyAnalysis {
-  const hash = Math.abs(Math.sin(latitude * 12.9898 + longitude * 78.233) * 43758.5453);
-  const fract = hash - Math.floor(hash);
-  // Coastal/delta regions (e.g. Bangladesh/South Asia plains) lower elevation, hills higher
-  const baseElev = Math.abs(latitude) < 26 ? 12 + fract * 45 : 150 + fract * 300;
-  const slopeDeg = round1(0.5 + fract * 4.5);
-  const slopeCategory = classifySlope(slopeDeg);
-  const aspectDeg = Math.round(fract * 360);
-  const aspect = degreesToAspect(aspectDeg, slopeDeg);
-  const reliefM = round1(1.2 + fract * 3.8);
-
-  return {
-    elevationM: round1(baseElev),
-    minElevationM: round1(baseElev - reliefM / 2),
-    maxElevationM: round1(baseElev + reliefM / 2),
-    reliefM,
-    slopePct: round1(Math.tan((slopeDeg * Math.PI) / 180) * 100),
-    slopeDeg,
-    slopeCategory,
-    aspect,
-    aspectDeg,
-    drainageClass: classifyDrainage(baseElev, slopeDeg, reliefM),
-    terrainRoughness: slopeDeg < 3 ? "smooth" : slopeDeg < 8 ? "undulating" : "rugged",
-    source: "DEMO",
-    status: "unavailable",
-    attribution: "Demo topography estimates (NASA SRTM offline).",
-    resolution: "30 m (~1 arc-second global DEM)",
-  };
-}
-
 /**
  * Fetches Digital Elevation Model data via Open-Meteo SRTM / Copernicus endpoint.
  */
@@ -194,9 +163,11 @@ export async function fetchTopographyProfile(
   latitude: number,
   longitude: number,
   polygon?: [number, number][] | { coordinates?: [number, number][] } | null,
-): Promise<TopographyAnalysis> {
+): Promise<TopographyAnalysis | null> {
+  // No synthetic fallback: when elevation data can't be obtained, return null
+  // so callers report topography as unavailable instead of inventing terrain.
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-    return demoTopography(23.8, 90.4);
+    return null;
   }
 
   const cacheKey: CacheKey = {
@@ -236,7 +207,7 @@ export async function fetchTopographyProfile(
   const elevations = await fetchElevations(queryLats, queryLons);
 
   if (!elevations || elevations.length < 5 || !Number.isFinite(elevations[0])) {
-    return demoTopography(latitude, longitude);
+    return null;
   }
 
   const baseElev = elevations[0];

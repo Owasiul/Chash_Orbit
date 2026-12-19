@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { FullAnalysis } from "@/lib/store";
 import { useTranslation } from "@/lib/locale";
+import { Term } from "@/components/ui/term";
 
 function RotationScoreChip({
   label,
@@ -28,9 +29,9 @@ function RotationScoreChip({
   };
 
   return (
-    <div className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-mono", colorMap[color])}>
+    <div className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs tabular-nums", colorMap[color])}>
       {React.cloneElement(icon as React.ReactElement<{ className?: string }>, { className: "size-3 shrink-0" })}
-      <span className="text-xs uppercase tracking-wider">{t(label)}</span>
+      <span className="text-xs font-medium">{t(label)}</span>
       <span className="font-semibold">{number(score)}</span>
     </div>
   );
@@ -42,14 +43,14 @@ export function RotationTimelineSection({ analysis }: { analysis: FullAnalysis }
   const years = rotationPlan.years ?? [];
 
   return (
-    <Card className="border-white/10 bg-card/50 p-4 sm:p-6 space-y-4">
+    <Card className="border-border bg-card/50 p-4 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-amber-300">
-          <Calendar className="size-3.5 text-amber-400" />
-          <span>{t("4-YEAR SUSTAINABLE ROTATION TIMELINE")}</span>
+        <div className="flex items-center gap-2 text-xs text-foreground font-medium">
+          <Calendar className="size-3.5 text-foreground" />
+          <span>{t("4-year rotation plan")}</span>
         </div>
-        <div className="font-mono text-sm font-light text-amber-300">
-          {t("Plan Score:")} <strong className="font-normal text-lg">{number(rotationPlan.overallScore)}</strong>/100
+        <div className="tabular-nums text-sm font-light text-foreground">
+          <Term id="plan-score" align="end">{t("Plan Score:")}</Term> <strong className="font-normal text-lg">{number(rotationPlan.overallScore)}</strong>/100
         </div>
       </div>
 
@@ -81,10 +82,10 @@ export function RotationTimelineSection({ analysis }: { analysis: FullAnalysis }
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs uppercase tracking-wider text-amber-300 font-semibold">
+                  <span className="text-xs text-foreground font-semibold">
                     {t("Year {year}", { year: y.year })}
                   </span>
-                  <span className="font-mono text-lg font-light text-foreground/90">
+                  <span className="tabular-nums text-lg font-semibold text-foreground/90">
                     {number(y.score)}
                   </span>
                 </div>
@@ -95,7 +96,7 @@ export function RotationTimelineSection({ analysis }: { analysis: FullAnalysis }
                     <Badge
                       variant="outline"
                       className={cn(
-                        "text-xs font-mono",
+                        "text-xs tabular-nums",
                         isLegume
                           ? "border-emerald-400/40 text-emerald-300 bg-emerald-400/10"
                           : "border-cyan-400/40 text-cyan-300 bg-cyan-400/10"
@@ -104,7 +105,7 @@ export function RotationTimelineSection({ analysis }: { analysis: FullAnalysis }
                       {isLegume ? t("Nitrogen Fixer") : t("Cereal / Depleter")}
                     </Badge>
                     {y.irrigationLevel && (
-                      <Badge variant="outline" className="border-white/10 text-xs font-mono capitalize">
+                      <Badge variant="outline" className="border-border text-xs tabular-nums capitalize">
                         {t(y.irrigationLevel)}
                       </Badge>
                     )}
@@ -112,20 +113,20 @@ export function RotationTimelineSection({ analysis }: { analysis: FullAnalysis }
                 </div>
 
                 {y.plantingSeason && y.harvestSeason && (
-                  <div className="mt-2 text-xs text-muted-foreground font-mono">
+                  <div className="mt-2 text-xs text-muted-foreground tabular-nums">
                     {t("Plant:")} {t(y.plantingSeason)} · {t("Harvest:")} {t(y.harvestSeason)}
                   </div>
                 )}
 
                 {y.coverCrop && (
-                  <div className="mt-2 rounded bg-amber-400/10 border border-amber-400/20 px-2 py-1 text-xs text-amber-200 font-mono">
+                  <div className="mt-2 rounded bg-subtle border border-border px-2 py-1 text-xs text-foreground tabular-nums">
                     {t("Cover Crop:")} {t(y.coverCrop)}
                   </div>
                 )}
               </div>
 
               {y.reason && (
-                <div className="mt-3 border-t border-white/5 pt-2 text-xs text-foreground/75 leading-relaxed">
+                <div className="mt-3 border-t border-border pt-2 text-xs text-foreground/75 leading-relaxed">
                   {t(y.reason)}
                 </div>
               )}

@@ -68,6 +68,23 @@ export async function setCached<T>(key: CacheKey, data: T, ttlMs: number): Promi
       expiresAt,
     },
   });
+  void purgeExpired();
+}
+
+// Expired rows are skipped on read but would otherwise pile up forever.
+// Purge at most once an hour per server process, piggybacking on writes.
+const PURGE_INTERVAL_MS = 60 * 60 * 1000;
+let lastPurgeAt = 0;
+
+export async function purgeExpired(now = Date.now()): Promise<number> {
+  if (now - lastPurgeAt < PURGE_INTERVAL_MS) return 0;
+  lastPurgeAt = now;
+  try {
+    const { count } = await db.nasaCache.deleteMany({ where: { expiresAt: { lt: new Date(now) } } });
+    return count;
+  } catch {
+    return 0; // best effort; never fail a cache write over cleanup
+  }
 }
 
 export const CACHE_TTL = {

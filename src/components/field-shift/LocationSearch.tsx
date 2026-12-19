@@ -21,7 +21,7 @@ const DEBOUNCE_MS = 250;
 const MIN_CHARS = 2;
 
 const panelBaseClass =
-  'absolute z-50 w-full rounded-2xl border border-white/20 bg-slate-900/98 shadow-[0_20px_50px_rgba(0,0,0,0.85)] backdrop-blur-2xl ring-1 ring-black/50';
+  'absolute z-50 w-full rounded-lg bg-popover shadow-menu';
 
 export function LocationSearch({
   onSelect,
@@ -54,7 +54,7 @@ export function LocationSearch({
   // Geolocation trigger
   const handleUseMyLocation = () => {
     if (!navigator.geolocation) {
-      setGeoNotice(t('Geolocation is not supported by your browser'));
+      setGeoNotice(t('This browser cannot find your location. Search for your village instead.'));
       setTimeout(() => setGeoNotice(null), 3000);
       return;
     }
@@ -67,7 +67,7 @@ export function LocationSearch({
         const lng = Number(pos.coords.longitude.toFixed(5));
         const gpsResult: GeoResult = {
           id: 888888,
-          name: `${t('My Location')} (${lat}°, ${lng}°)`,
+          name: `${t('My location')} (${lat}°, ${lng}°)`,
           latitude: lat,
           longitude: lng,
           country: t('Current GPS Position'),
@@ -78,7 +78,7 @@ export function LocationSearch({
       },
       (err) => {
         setLocating(false);
-        setGeoNotice(err.message || t('Could not acquire GPS position'));
+        setGeoNotice(err.message || t('Could not find your location. Turn on location (GPS) or search instead.'));
         setTimeout(() => setGeoNotice(null), 4000);
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
@@ -107,7 +107,7 @@ export function LocationSearch({
             name: `${t('Coordinates')}: ${lat.toFixed(4)}°, ${lng.toFixed(4)}°`,
             latitude: lat,
             longitude: lng,
-            country: t('Direct Coordinate FlyTo'),
+            country: t('Coordinates'),
             countryCode: '',
             featureCode: 'COORD',
           },
@@ -246,7 +246,7 @@ export function LocationSearch({
   return (
     <div ref={containerRef} className={cn('relative w-full', className)}>
       <div className="group relative">
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4.5 -translate-y-1/2 text-muted-foreground/70 group-focus-within:text-amber-300" />
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4.5 -translate-y-1/2 text-muted-foreground/70 group-focus-within:text-foreground" />
         <input
           ref={inputRef}
           type="text"
@@ -260,8 +260,8 @@ export function LocationSearch({
           }}
           onKeyDown={handleKey}
           onFocus={() => (results.length > 0 || statusMessage) && setOpen(true)}
-          placeholder={t('Search city, region, or enter lat, lng (e.g. 24.37, 88.60)...')}
-          className="w-full rounded-2xl border border-white/10 bg-black/60 pl-10 pr-28 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 backdrop-blur-md outline-none transition-all focus:border-amber-400/50 focus:bg-black/80 focus:ring-2 focus:ring-amber-400/20"
+          placeholder={t('Search your village, union or upazila')}
+          className="h-12 w-full rounded-full border border-input bg-background pl-10 pr-40 text-base text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring"
           aria-label={t('Search location')}
           role="combobox"
           aria-expanded={showList}
@@ -272,7 +272,7 @@ export function LocationSearch({
 
         <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
           {(loading || resolving || locating) && (
-            <Loader2 className="size-4 animate-spin text-amber-400" />
+            <Loader2 className="size-4 animate-spin text-foreground" />
           )}
 
           {!loading && !resolving && !locating && q && (
@@ -285,7 +285,7 @@ export function LocationSearch({
                 onClear?.();
                 inputRef.current?.focus();
               }}
-              className="rounded-full p-1 text-muted-foreground/70 transition-colors hover:bg-white/10 hover:text-foreground"
+              className="rounded-full p-1 text-muted-foreground/70 transition-colors hover:bg-subtle hover:text-foreground"
               aria-label={t('Clear search')}
             >
               <X className="size-3.5" />
@@ -296,17 +296,17 @@ export function LocationSearch({
             type="button"
             onClick={handleUseMyLocation}
             disabled={locating}
-            title={t('Use my current GPS device location')}
-            className="flex items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-mono text-muted-foreground hover:border-amber-400/40 hover:bg-amber-400/15 hover:text-amber-200 transition-colors shrink-0"
+            title={t("Use my phone's location")}
+            className="flex h-9 items-center gap-1.5 rounded-full bg-primary px-3.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60 shrink-0"
           >
-            <Navigation className={cn("size-3 text-amber-400", locating && "animate-pulse")} />
-            <span className="hidden sm:inline text-xs font-medium">{t('My GPS')}</span>
+            <Navigation className={cn("size-3.5", locating && "animate-pulse")} aria-hidden="true" />
+            <span>{t('My location')}</span>
           </button>
         </div>
       </div>
 
       {geoNotice && (
-        <div className="absolute top-full mt-2 z-50 rounded-xl border border-amber-400/30 bg-amber-950/95 px-3 py-1.5 text-xs text-amber-200 shadow-xl backdrop-blur-md">
+        <div className="absolute top-full mt-2 z-50 rounded-lg bg-popover px-3 py-2 text-xs text-foreground shadow-menu">
           {geoNotice}
         </div>
       )}
@@ -332,18 +332,18 @@ export function LocationSearch({
               onClick={() => select(r)}
               onMouseEnter={() => setActive(i)}
               className={cn(
-                'flex w-full cursor-pointer items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors',
-                i === active ? 'bg-amber-400/15 text-amber-200' : 'hover:bg-white/5',
+                'flex w-full cursor-pointer items-start gap-3 rounded-md px-3 py-2.5 text-left transition-colors',
+                i === active ? 'bg-subtle text-foreground' : 'hover:bg-subtle/60',
               )}
             >
-              <MapPin className="mt-0.5 size-4 shrink-0 text-amber-300/80" />
+              <MapPin className="mt-0.5 size-4 shrink-0 text-foreground/80" />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-medium">{r.name}</div>
                 <div className="truncate text-xs text-muted-foreground">
                   {[r.admin2, r.admin1, r.country].filter(Boolean).join(', ')}
                 </div>
               </div>
-              <div className="shrink-0 text-right font-mono text-xs leading-4 text-muted-foreground/70">
+              <div className="shrink-0 text-right tabular-nums text-xs leading-4 text-muted-foreground/70">
                 <div>
                   {number(Math.abs(r.latitude), { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false })}° {r.latitude >= 0 ? 'N' : 'S'}
                 </div>
@@ -381,7 +381,7 @@ export function LocationSearch({
         <div
           role="status"
           aria-live="polite"
-          className="px-4 py-3 text-sm text-amber-200"
+          className="px-4 py-3 text-sm text-foreground"
         >
           {t(selectionError)}
         </div>

@@ -31,6 +31,8 @@ import {
 } from "recharts";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { Term } from "@/components/ui/term";
+import type { GlossaryId } from "@/lib/glossary";
 import { DataSourceBadge } from "@/components/field-shift/DataSourceBadge";
 import type { FullAnalysis } from "@/lib/store";
 import type { Environment } from "@/lib/nasa/environment";
@@ -47,7 +49,7 @@ function trendArrow(trend: number): {
     return {
       icon: <ArrowUp className="size-3" />,
       label: "rising",
-      color: "text-amber-300",
+      color: "text-foreground",
     };
   if (trend < -0.001)
     return {
@@ -58,7 +60,7 @@ function trendArrow(trend: number): {
   return {
     icon: <Minus className="size-3" />,
     label: "stable",
-    color: "text-stone-400",
+    color: "text-muted-foreground",
   };
 }
 
@@ -112,10 +114,10 @@ function ChartTooltip({
   const { t, number } = useTranslation();
   if (!active || !payload || !payload.length) return null;
   return (
-    <div className="rounded-lg border border-amber-400/20 bg-stone-950/95 px-2.5 py-1.5 font-mono text-xs shadow-xl backdrop-blur-md">
-      <div className="text-stone-400">{label ? t(label) : ""}</div>
+    <div className="rounded-lg border border-border bg-card px-2.5 py-1.5 tabular-nums text-xs shadow-menu backdrop-blur-md">
+      <div className="text-muted-foreground">{label ? t(label) : ""}</div>
       {payload.map((p, i) => (
-        <div key={i} className="text-amber-200">
+        <div key={i} className="text-foreground">
           {payload.length > 1 ? `${t(p.name)}: ` : ""}
           {number(p.value)}
         </div>
@@ -138,7 +140,7 @@ function MicroLabel({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.18em] text-amber-200/70",
+        "inline-flex items-center gap-1.5 text-xs text-foreground/70 font-medium",
         className,
       )}
     >
@@ -166,15 +168,15 @@ function StatRow({
     tone === "good"
       ? "text-emerald-300"
       : tone === "warn"
-        ? "text-amber-300"
+        ? "text-foreground"
         : tone === "risk"
           ? "text-rose-300"
           : tone === "accent"
-            ? "text-amber-200"
-            : "text-stone-200/80";
+            ? "text-foreground"
+            : "text-foreground/80";
   return (
-    <div className="flex items-center justify-between gap-2 border-t border-white/5 py-1.5 text-xs first:border-t-0 first:pt-0">
-      <span className="min-w-0 truncate font-mono text-xs uppercase tracking-widest text-stone-500">
+    <div className="flex items-center justify-between gap-2 border-t border-border py-1.5 text-xs first:border-t-0 first:pt-0">
+      <span className="min-w-0 truncate text-xs text-muted-foreground font-medium">
         {t(label)}
       </span>
       <span className={cn("shrink-0 font-medium tabular-nums", color)}>{t(value)}</span>
@@ -195,10 +197,13 @@ function BentoCard({
   bigUnit,
   tone = "neutral",
   delay = 0,
+  glossary,
 }: {
   title: string;
+  /** Adds a tap-to-explain bubble to the title. */
+  glossary?: GlossaryId;
   icon: React.ReactNode;
-  source: "live" | "cached" | "demo" | "derived";
+  source: "live" | "cached" | "demo" | "derived" | "unavailable";
   attribution: string;
   children?: React.ReactNode;
   big: string;
@@ -209,24 +214,24 @@ function BentoCard({
   const { t } = useTranslation();
   const accentColor =
     tone === "amber"
-      ? "text-amber-300"
+      ? "text-foreground"
       : tone === "cyan"
         ? "text-sky-300"
         : tone === "emerald"
           ? "text-emerald-300"
           : tone === "rose"
             ? "text-rose-300"
-            : "text-stone-200";
+            : "text-foreground";
   const chipBg =
     tone === "amber"
-      ? "bg-amber-400/10 border-amber-400/20"
+      ? "bg-subtle border-border"
       : tone === "cyan"
         ? "bg-sky-400/10 border-sky-400/20"
         : tone === "emerald"
           ? "bg-emerald-400/10 border-emerald-400/20"
           : tone === "rose"
             ? "bg-rose-400/10 border-rose-400/20"
-            : "bg-white/5 border-white/10";
+            : "bg-subtle/50 border-border";
 
   return (
     <motion.div
@@ -235,9 +240,7 @@ function BentoCard({
       transition={{ duration: 0.5, delay, ease: [0.16, 1, 0.3, 1] }}
       className="h-full"
     >
-      <Card className="group relative flex h-full flex-col overflow-hidden rounded-2xl border-white/6 bg-stone-950/40 p-3 backdrop-blur-sm transition-colors duration-300 hover:border-amber-400/20 hover:bg-stone-950/60 sm:p-4 md:p-5">        {/* Top hairline glow on hover */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/40 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-
+      <Card className="group relative flex h-full flex-col overflow-hidden rounded-2xl border-border bg-card p-3 backdrop-blur-sm transition-colors duration-300 hover:border-border hover:bg-card sm:p-4 md:p-5">        {/* Top hairline glow on hover */}
         {/* Header */}
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -253,8 +256,8 @@ function BentoCard({
               )}
             </span>
             <div className="min-w-0 flex-1">
-              <MicroLabel>{title}</MicroLabel>
-              <span className="mt-0.5 block truncate font-mono text-xs uppercase tracking-widest text-stone-600">
+              <MicroLabel>{glossary ? <Term id={glossary}>{title}</Term> : title}</MicroLabel>
+              <span className="mt-0.5 block truncate text-xs text-muted-foreground font-medium">
                 {attribution}
               </span>
             </div>
@@ -266,13 +269,13 @@ function BentoCard({
         <div className="mt-3 flex items-baseline gap-1.5 sm:mt-4">
           <span
             className={cn(
-              "text-2xl font-light tracking-tight tabular-nums sm:text-3xl md:text-4xl",
+              "text-2xl font-medium tracking-tight tabular-nums sm:text-3xl md:text-4xl",
               accentColor,
             )}
           >
             {big}
           </span>
-          <span className="text-xs font-medium text-stone-400">{bigUnit}</span>
+          <span className="text-xs font-medium text-muted-foreground">{bigUnit}</span>
         </div>
 
         {/* Body */}
@@ -315,8 +318,8 @@ function soilBadgeTone(v: SoilMetric): {
     case "stable":
       return {
         label: v,
-        cls: "border-amber-400/30 bg-amber-400/6 text-amber-200",
-        dot: "bg-amber-400",
+        cls: "border-border-strong bg-subtle/60 text-foreground",
+        dot: "bg-primary",
       };
     case "high":
     case "surplus":
@@ -386,15 +389,15 @@ function SoilMetricChip({
       initial={{ opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.4, delay, ease: [0.16, 1, 0.3, 1] }}
-      className="flex items-center justify-between gap-2 rounded-xl border border-white/6 bg-white/[0.02] px-2.5 py-2 transition-colors duration-300 hover:border-amber-400/20 hover:bg-white/[0.04] sm:px-3 sm:py-2.5"
+      className="flex items-center justify-between gap-2 rounded-xl border border-border bg-subtle/50 px-2.5 py-2 transition-colors duration-300 hover:border-border hover:bg-subtle/50 sm:px-3 sm:py-2.5"
     >
-      <span className="min-w-0 truncate font-mono text-xs uppercase tracking-widest text-stone-500">
+      <span className="min-w-0 truncate text-xs text-muted-foreground font-medium">
         {t(label)}
       </span>
       {badgeCls ? (
         <span
           className={cn(
-            "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-xs capitalize",
+            "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 tabular-nums text-xs capitalize",
             badgeCls.cls,
           )}
         >
@@ -402,7 +405,7 @@ function SoilMetricChip({
           {badgeCls.label}
         </span>
       ) : (
-        <span className="shrink-0 truncate text-xs font-medium text-stone-300">
+        <span className="shrink-0 truncate text-xs font-medium text-muted-foreground">
           {valueText}
         </span>
       )}
@@ -441,8 +444,8 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
   );
 
   // Shared chart axis styling — minimal, amber-tinted
-  const axisTick = { fontSize: 9, fill: "rgba(168, 162, 158, 0.5)" };
-  const gridStroke = "rgba(255, 255, 255, 0.04)";
+  const axisTick = { fontSize: 9, fill: "var(--muted-foreground)" };
+  const gridStroke = "var(--border)";
 
   return (
     <div className="space-y-4 sm:space-y-5">
@@ -451,34 +454,31 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="relative overflow-hidden rounded-2xl border border-amber-400/15 bg-stone-950/60 p-3 sm:p-4 md:p-6"
+        className="relative overflow-hidden rounded-2xl border border-border bg-card p-3 sm:p-4 md:p-6"
       >
         {/* Ambient amber glow */}
-        <div className="pointer-events-none absolute -right-20 -top-20 size-60 rounded-full bg-amber-500/8 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 -left-20 size-40 rounded-full bg-amber-700/4 blur-3xl" />
-
         <div className="relative flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="flex size-7 items-center justify-center rounded-lg border border-amber-400/30 bg-amber-400/10">
-                <Satellite className="size-3.5 text-amber-300" />
+              <span className="flex size-7 items-center justify-center rounded-lg border border-border-strong bg-subtle">
+                <Satellite className="size-3.5 text-foreground" />
               </span>
-              <MicroLabel className="text-amber-200/90">
+              <MicroLabel className="text-foreground/90">
                 Field signals
               </MicroLabel>
             </div>
-            <h2 className="text-xl font-light tracking-tight text-stone-100 sm:text-2xl md:text-3xl">
+            <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl md:text-3xl">
               {t("Climate & soil observation")}
             </h2>
-            <p className="max-w-xl text-xs leading-relaxed text-stone-400">
+            <p className="max-w-xl text-xs leading-relaxed text-muted-foreground">
               {t(
                 "NASA POWER satellite observation fused with derived model estimates. Updated continuously from the field record.",
               )}
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 font-mono text-xs uppercase tracking-widest text-stone-500 sm:text-xs">
-            <Clock className="size-3 text-amber-300/70" />
+          <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground sm:text-xs font-medium">
+            <Clock className="size-3 text-foreground/70" />
             <span>
               {t("Last sync")} · {date(new Date().toISOString())}
             </span>
@@ -486,14 +486,14 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
         </div>
       </motion.div>
 
-      <Card className="border-white/10 bg-stone-950/40 p-4 sm:p-5">
+      <Card className="border-border bg-card p-4 sm:p-5">
         <div className="flex items-center gap-2">
-          <Info className="size-4 shrink-0 text-amber-300" aria-hidden="true" />
-          <h3 className="font-mono text-xs uppercase tracking-widest text-amber-200/80">
+          <Info className="size-4 shrink-0 text-foreground" aria-hidden="true" />
+          <h3 className="text-xs text-foreground/80 font-medium">
             {t("What this analysis evaluates")}
           </h3>
         </div>
-        <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-xs leading-relaxed text-stone-300 sm:grid-cols-2">
+        <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-xs leading-relaxed text-muted-foreground sm:grid-cols-2">
           {[
             "Annual and growing-season rainfall.",
             "Heat-stress days.",
@@ -502,12 +502,12 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
             "Climate suitability for crops.",
           ].map((item) => (
             <li key={item} className="flex items-start gap-2">
-              <span className="mt-1.5 size-1 shrink-0 rounded-full bg-amber-300/70" />
+              <span className="mt-1.5 size-1 shrink-0 rounded-full bg-subtle" />
               <span>{t(item)}</span>
             </li>
           ))}
         </ul>
-        <p className="mt-3 border-t border-white/5 pt-3 text-xs leading-relaxed text-stone-400">
+        <p className="mt-3 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
           {t(
             "Resolution: approximately 0.5° × 0.5° for the relevant MERRA-2 meteorological fields. This is relatively coarse for individual farms.",
           )}
@@ -555,8 +555,8 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
                   : "good"
             }
           />
-          <div className="flex items-center justify-between border-t border-white/5 py-1.5 text-xs">
-            <span className="font-mono text-xs uppercase tracking-widest text-stone-500">
+          <div className="flex items-center justify-between border-t border-border py-1.5 text-xs">
+            <span className="text-xs text-muted-foreground font-medium">
               {t("10y trend")}
             </span>
             <span
@@ -597,14 +597,14 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
                   <Tooltip
                     content={<ChartTooltip />}
                     cursor={{
-                      stroke: "rgba(251,191,36,0.2)",
+                      stroke: "color-mix(in srgb, var(--chart-1) 20%, transparent)",
                       strokeWidth: 1,
                     }}
                   />
                   <Line
                     type="monotone"
                     dataKey="t"
-                    stroke="#fbbf24"
+                    stroke="var(--chart-1)"
                     strokeWidth={2}
                     dot={false}
                   />
@@ -677,11 +677,11 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
                   <YAxis tick={axisTick} tickLine={false} axisLine={false} />
                   <Tooltip
                     content={<ChartTooltip />}
-                    cursor={{ fill: "rgba(56,189,248,0.05)" }}
+                    cursor={{ fill: "color-mix(in srgb, var(--chart-2) 12%, transparent)" }}
                   />
                   <Bar dataKey="mm" radius={[2, 2, 0, 0]}>
                     {rainSeries.map((_, i) => (
-                      <Cell key={i} fill="#38bdf8" fillOpacity={0.65} />
+                      <Cell key={i} fill="var(--chart-2)" fillOpacity={0.65} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -693,6 +693,7 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
         {/* Soil moisture */}
         <BentoCard
           title="Soil moisture"
+          glossary="soil-moisture"
           icon={<Droplets />}
           source={sm.measured ? (sm.status === "cached" ? "cached" : "live") : "derived"}
           attribution={sm.attribution}
@@ -725,8 +726,8 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
                   : "good"
             }
           />
-          <div className="flex items-center justify-between border-t border-white/5 py-1.5 text-xs">
-            <span className="font-mono text-xs uppercase tracking-widest text-stone-500">
+          <div className="flex items-center justify-between border-t border-border py-1.5 text-xs">
+            <span className="text-xs text-muted-foreground font-medium">
               {t("10y trend")}
             </span>
             <span
@@ -749,14 +750,14 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
           </div>
           {/* Horizontal bar: current vs 100% */}
           <div className="mt-3">
-            <div className="mb-1.5 flex items-center justify-between font-mono text-xs uppercase tracking-widest text-stone-600">
+            <div className="mb-1.5 flex items-center justify-between text-xs text-muted-foreground font-medium">
               <span>{t("Field capacity")}</span>
-              <span className="text-stone-400">
+              <span className="text-muted-foreground">
                 {number(sm.currentPct ?? 0, { maximumFractionDigits: 0 })} /{" "}
                 {number(100)}%
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-white/5">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-subtle/50">
               <motion.div
                 initial={{ width: 0 }}
                 animate={{
@@ -770,10 +771,10 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
                 className={cn(
                   "h-full rounded-full",
                   (sm.currentPct ?? 0) < 30
-                    ? "bg-gradient-to-r from-rose-500 to-rose-400"
+                    ? "bg-critical"
                     : (sm.currentPct ?? 0) > 70
-                      ? "bg-gradient-to-r from-emerald-500 to-emerald-400"
-                      : "bg-gradient-to-r from-sky-500 to-sky-400",
+                      ? "bg-success"
+                      : "bg-info",
                 )}
               />
             </div>
@@ -783,6 +784,7 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
         {/* Vegetation NDVI */}
         <BentoCard
           title="Vegetation (NDVI)"
+          glossary="ndvi"
           icon={<Leaf />}
           source={veg.source}
           attribution={veg.attribution}
@@ -807,8 +809,8 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
                   : "risk"
             }
           />
-          <div className="flex items-center justify-between border-t border-white/5 py-1.5 text-xs">
-            <span className="font-mono text-xs uppercase tracking-widest text-stone-500">
+          <div className="flex items-center justify-between border-t border-border py-1.5 text-xs">
+            <span className="text-xs text-muted-foreground font-medium">
               {t("Recent trend")}
             </span>
             <span
@@ -854,7 +856,7 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
                   <Tooltip
                     content={<ChartTooltip />}
                     cursor={{
-                      stroke: "rgba(52,211,153,0.2)",
+                      stroke: "color-mix(in srgb, var(--chart-3) 20%, transparent)",
                       strokeWidth: 1,
                     }}
                   />
@@ -863,7 +865,7 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
                       type="monotone"
                       dataKey="model"
                       name="Model"
-                      stroke="#94a3b8"
+                      stroke="var(--muted-foreground)"
                       strokeWidth={1.5}
                       strokeDasharray="4 3"
                       dot={false}
@@ -873,9 +875,9 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
                     type="monotone"
                     dataKey="ndvi"
                     name={vegObserved ? "MODIS" : "Model"}
-                    stroke="#34d399"
+                    stroke="var(--chart-3)"
                     strokeWidth={2}
-                    dot={vegObserved ? { r: 2, fill: "#34d399" } : false}
+                    dot={vegObserved ? { r: 2, fill: "var(--chart-3)" } : false}
                     connectNulls
                   />
                 </LineChart>
@@ -883,13 +885,13 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
             </div>
           )}
           {vegObserved && (
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-widest text-stone-600">
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground font-medium">
               <span className="flex items-center gap-1.5">
                 <span className="h-0.5 w-3 bg-emerald-400" />
                 {t("MODIS observed")}
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-0 w-3 border-t border-dashed border-stone-500" />
+                <span className="h-0 w-3 border-t border-dashed border-muted-foreground" />
                 {t("POWER-driven model")}
               </span>
             </div>
@@ -900,35 +902,49 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
       {/* ── High-Resolution Satellite Precision: SRTM Topography & ECOSTRESS ── */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {/* Topography & Elevation (NASA SRTM) */}
+        {!environment.topography ? (
+          <BentoCard
+            title="Topography & Elevation"
+            attribution="NASA SRTM 30m DEM"
+            source="unavailable"
+            icon={<Mountain />}
+            big="—"
+            bigUnit="m ASL"
+            tone="cyan"
+            delay={0.2}
+          >
+            <p className="text-xs text-muted-foreground">{t("Elevation data could not be retrieved for this location, so terrain and drainage are not scored.")}</p>
+          </BentoCard>
+        ) : (
         <BentoCard
           title="Topography & Elevation"
           attribution="NASA SRTM 30m DEM"
-          source={environment.topography?.source === "DEMO" ? "demo" : "live"}
+          source={environment.topography.status === "cached" ? "cached" : "live"}
           icon={<Mountain />}
           big={number(environment.topography?.elevationM ?? 0)}
           bigUnit="m ASL"
           tone="cyan"
           delay={0.2}
         >
-          <div className="space-y-1.5 font-mono text-[10px] text-stone-400">
-            <div className="flex justify-between border-b border-white/5 pb-1">
-              <span className="text-stone-500">{t("Slope")}:</span>
-              <span className="font-semibold text-stone-200 capitalize">
+          <div className="space-y-1.5 tabular-nums text-[10px] text-muted-foreground">
+            <div className="flex justify-between border-b border-border pb-1">
+              <span className="text-muted-foreground">{t("Slope")}:</span>
+              <span className="font-semibold text-foreground capitalize">
                 {environment.topography?.slopeDeg ?? 0}° ({t(environment.topography?.slopeCategory ?? "flat")}, {environment.topography?.slopePct ?? 0}%)
               </span>
             </div>
-            <div className="flex justify-between border-b border-white/5 pb-1">
-              <span className="text-stone-500">{t("Aspect")}:</span>
-              <span className="text-stone-200">
+            <div className="flex justify-between border-b border-border pb-1">
+              <span className="text-muted-foreground">{t("Aspect")}:</span>
+              <span className="text-foreground">
                 {environment.topography?.aspect ?? "Flat"} ({environment.topography?.aspectDeg ?? 0}°)
               </span>
             </div>
-            <div className="flex justify-between border-b border-white/5 pb-1">
-              <span className="text-stone-500">{t("Relief across field")}:</span>
-              <span className="text-stone-200">{environment.topography?.reliefM ?? 0} m</span>
+            <div className="flex justify-between border-b border-border pb-1">
+              <span className="text-muted-foreground">{t("Relief across field")}:</span>
+              <span className="text-foreground">{environment.topography?.reliefM ?? 0} m</span>
             </div>
             <div className="flex justify-between pt-0.5">
-              <span className="text-stone-500">{t("Drainage status")}:</span>
+              <span className="text-muted-foreground">{t("Drainage status")}:</span>
               <span className={cn(
                 "font-semibold capitalize",
                 environment.topography?.drainageClass === "ponding-risk" ? "text-rose-300" : "text-cyan-200"
@@ -937,26 +953,43 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
               </span>
             </div>
           </div>
-          <div className="mt-3 flex items-center justify-between border-t border-white/5 pt-2 text-[9px] font-mono text-stone-500">
+          <div className="mt-3 flex items-center justify-between border-t border-border pt-2 text-[9px] tabular-nums text-muted-foreground">
             <span>{t("Resolution")}: 30 m (~1 arc-second)</span>
             <span className="capitalize">{t(environment.topography?.terrainRoughness ?? "smooth")} terrain</span>
           </div>
         </BentoCard>
+        )}
 
         {/* Evaporative Stress & Thermal (NASA ECOSTRESS) */}
+        {!environment.ecostress ? (
+          <BentoCard
+            title="Evaporative Stress (ESI)"
+          glossary="esi"
+            attribution="NASA ECOSTRESS 70m TIR"
+            source="unavailable"
+            icon={<Flame />}
+            big="—"
+            bigUnit="ESI (0-1)"
+            tone="amber"
+            delay={0.25}
+          >
+            <p className="text-xs text-muted-foreground">{t("Evaporative stress could not be computed for this location.")}</p>
+          </BentoCard>
+        ) : (
         <BentoCard
           title="Evaporative Stress (ESI)"
+          glossary="esi"
           attribution="NASA ECOSTRESS 70m TIR"
-          source={environment.ecostress?.source === "NASA_ECOSTRESS" ? "live" : environment.ecostress?.source === "DEMO" ? "demo" : "derived"}
+          source={environment.ecostress.source === "NASA_ECOSTRESS" ? "live" : "derived"}
           icon={<Flame />}
           big={number(environment.ecostress?.esi ?? 0.8)}
           bigUnit="ESI (0-1)"
           tone="amber"
           delay={0.25}
         >
-          <div className="space-y-1.5 font-mono text-[10px] text-stone-400">
-            <div className="flex justify-between border-b border-white/5 pb-1">
-              <span className="text-stone-500">{t("Canopy stress level")}:</span>
+          <div className="space-y-1.5 tabular-nums text-[10px] text-muted-foreground">
+            <div className="flex justify-between border-b border-border pb-1">
+              <span className="text-muted-foreground">{t("Canopy stress level")}:</span>
               <span className={cn(
                 "font-semibold capitalize",
                 environment.ecostress?.stressLevel === "optimal" ? "text-emerald-300" :
@@ -965,12 +998,12 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
                 {t(environment.ecostress?.stressLevel ?? "optimal")}
               </span>
             </div>
-            <div className="flex justify-between border-b border-white/5 pb-1">
-              <span className="text-stone-500">{t("Land Surface Temp (LST)")}:</span>
-              <span className="text-stone-200">{environment.ecostress?.lstC ?? 28}°C</span>
+            <div className="flex justify-between border-b border-border pb-1">
+              <span className="text-muted-foreground"><Term id="lst">{t("Land Surface Temp (LST)")}</Term>:</span>
+              <span className="text-foreground">{environment.ecostress?.lstC ?? 28}°C</span>
             </div>
-            <div className="flex justify-between border-b border-white/5 pb-1">
-              <span className="text-stone-500">{t("Canopy thermal anomaly")}:</span>
+            <div className="flex justify-between border-b border-border pb-1">
+              <span className="text-muted-foreground">{t("Canopy thermal anomaly")}:</span>
               <span className={cn(
                 (environment.ecostress?.thermalAnomalyC ?? 0) > 1.5 ? "text-rose-300" : "text-emerald-300"
               )}>
@@ -978,15 +1011,16 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
               </span>
             </div>
             <div className="flex justify-between pt-0.5">
-              <span className="text-stone-500">{t("Water Use Efficiency")}:</span>
-              <span className="text-stone-200">{environment.ecostress?.waterUseEfficiency ?? 2.1} g C/kg H₂O</span>
+              <span className="text-muted-foreground">{t("Water Use Efficiency")}:</span>
+              <span className="text-foreground">{environment.ecostress?.waterUseEfficiency ?? 2.1} g C/kg H₂O</span>
             </div>
           </div>
-          <div className="mt-3 flex items-center justify-between border-t border-white/5 pt-2 text-[9px] font-mono text-stone-500">
+          <div className="mt-3 flex items-center justify-between border-t border-border pt-2 text-[9px] tabular-nums text-muted-foreground">
             <span>{t("Resolution")}: 70 m (ISS thermal IR)</span>
             <span>{environment.ecostress?.sceneId ? "ISS Overpass" : "PT-JPL Model"}</span>
           </div>
         </BentoCard>
+        )}
       </div>
 
       {/* ── Soil condition rail ──────────────────────────────────────────── */}
@@ -995,32 +1029,30 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
       >
-        <Card className="relative overflow-hidden rounded-2xl border-white/6 bg-stone-950/40 p-3 backdrop-blur-sm sm:p-4 md:p-6">
+        <Card className="relative overflow-hidden rounded-2xl border-border bg-card p-3 backdrop-blur-sm sm:p-4 md:p-6">
           {/* Subtle ambient glow */}
-          <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-amber-500/4 blur-3xl" />
-
           <div className="relative">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="flex size-7 items-center justify-center rounded-lg border border-amber-400/30 bg-amber-400/10">
-                    <FlaskConical className="size-3.5 text-amber-300" />
+                  <span className="flex size-7 items-center justify-center rounded-lg border border-border-strong bg-subtle">
+                    <FlaskConical className="size-3.5 text-foreground" />
                   </span>
                   <MicroLabel>Soil condition</MicroLabel>
                 </div>
-                <p className="text-xs italic text-stone-500">
+                <p className="text-xs italic text-muted-foreground">
                   {t("NASA observation + derived model estimate")}
                 </p>
               </div>
-              <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-amber-400/20 bg-amber-400/5 px-2.5 py-1 font-mono text-xs uppercase tracking-widest text-amber-200/80">
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-border bg-subtle/60 px-2.5 py-1 text-xs text-foreground/80 font-medium">
                 <Activity className="size-3" />
                 {t("derived")}
               </span>
             </div>
 
-            <div className="my-4 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+            <div className="my-4 h-px bg-border" />
 
-            <p className="mb-4 text-xs leading-relaxed text-stone-500">
+            <p className="mb-4 text-xs leading-relaxed text-muted-foreground">
               {t(
                 "Soil moisture is derived from NASA POWER precipitation + a water-balance model. Other soil metrics are derived from regional signals and farmer-reported texture. NASA does not directly measure every soil-health metric.",
               )}
@@ -1064,14 +1096,14 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
               />
             </div>
 
-            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-400/15 bg-amber-400/[0.03] px-3.5 py-3 text-xs leading-relaxed text-stone-300">
-              <Info className="mt-0.5 size-3.5 shrink-0 text-amber-300/80" />
+            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-border bg-subtle/60 px-3.5 py-3 text-xs leading-relaxed text-muted-foreground">
+              <Info className="mt-0.5 size-3.5 shrink-0 text-foreground/80" />
               <span>
-                <strong className="font-medium text-amber-200">
+                <strong className="font-medium text-foreground">
                   {t("NASA observation:")}
                 </strong>{" "}
                 {t("Soil moisture uses POWER precipitation (GPM-corrected).")}{" "}
-                <strong className="font-medium text-stone-200">
+                <strong className="font-medium text-foreground">
                   {t("Derived/model estimate:")}
                 </strong>{" "}
                 {t(

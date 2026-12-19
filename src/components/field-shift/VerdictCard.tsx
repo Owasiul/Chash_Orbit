@@ -48,11 +48,11 @@ export function VerdictCard({ analysis }: { analysis: FullAnalysis }) {
   }
 
   return (
-    <Card className="verdict-print-card relative overflow-hidden border-amber-400/30 bg-gradient-to-br from-amber-400/[0.08] via-card/70 to-card/90 p-5 sm:p-6 shadow-[0_0_25px_-5px_rgba(251,191,36,0.15)]">
+    <Card className="verdict-print-card relative overflow-hidden border-border-strong bg-card p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-amber-300">
-          <CheckCircle2 className="size-3.5 text-amber-400" />
-          <span>{t("EXECUTIVE FIELD VERDICT")}</span>
+        <div className="flex items-center gap-2 text-xs text-foreground font-medium">
+          <CheckCircle2 className="size-3.5 text-foreground" />
+          <span>{t("Field verdict")}</span>
         </div>
         <DataSourceBadge source={environment.overallSource} size="sm" />
       </div>
@@ -60,7 +60,7 @@ export function VerdictCard({ analysis }: { analysis: FullAnalysis }) {
       {/* Main one-sentence verdict */}
       <div className="mt-3 text-lg font-normal leading-snug text-foreground sm:text-xl">
         <span>{t("Plant")}{" "}</span>
-        <strong className="font-semibold text-amber-300">{t(firstCrop)}</strong>
+        <strong className="font-semibold text-foreground">{t(firstCrop)}</strong>
         <span>{" "}{t("next, then")}{" "}</span>
         <strong className="font-semibold text-emerald-300">{t(secondCrop)}</strong>
         <span>; {t("main risk:")}{" "}</span>
@@ -72,36 +72,36 @@ export function VerdictCard({ analysis }: { analysis: FullAnalysis }) {
 
       {/* Quick summary chips */}
       <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-        <div className="flex items-center gap-2.5 rounded-lg border border-white/5 bg-white/[0.03] p-2.5">
-          <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-amber-400/10 text-amber-300">
+        <div className="flex items-center gap-2.5 rounded-lg border border-border bg-subtle/50 p-2.5">
+          <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-subtle text-foreground">
             <Sprout className="size-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground/70">
+            <div className="text-xs text-muted-foreground/70 font-medium">
               {t("Year 1 Next Crop")}
             </div>
             <div className="truncate text-xs font-medium text-foreground">{t(firstCrop)}</div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 rounded-lg border border-white/5 bg-white/[0.03] p-2.5">
+        <div className="flex items-center gap-2.5 rounded-lg border border-border bg-subtle/50 p-2.5">
           <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-emerald-400/10 text-emerald-300">
             <ArrowRight className="size-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground/70">
+            <div className="text-xs text-muted-foreground/70 font-medium">
               {t("Year 2 Next Crop")}
             </div>
             <div className="truncate text-xs font-medium text-foreground">{t(secondCrop)}</div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 rounded-lg border border-white/5 bg-white/[0.03] p-2.5">
-          <div className={`flex size-7 shrink-0 items-center justify-center rounded-md bg-white/5 ${riskColor}`}>
+        <div className="flex items-center gap-2.5 rounded-lg border border-border bg-subtle/50 p-2.5">
+          <div className={`flex size-7 shrink-0 items-center justify-center rounded-md bg-subtle/50 ${riskColor}`}>
             <RiskIcon className="size-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground/70">
+            <div className="text-xs text-muted-foreground/70 font-medium">
               {t("Primary Risk")}
             </div>
             <div className="truncate text-xs font-medium text-foreground">{riskLabel}</div>

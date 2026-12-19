@@ -1,30 +1,22 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+/* Aster Design System (aster-ds): tokens for light/dark, plus its .as-* component
+   classes in the components layer so Tailwind utilities can still override them. */
+@import "aster-ds/tokens.css";
+@import "aster-ds/components.css" layer(components);
 
-@custom-variant dark (&:is(.dark *));
+/* Dark mode follows Aster's [data-theme="dark"] attribute on <html>. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :lang(bn) {
-  font-family: var(--font-noto-bengali), var(--font-geist-sans), sans-serif;
+  font-family: var(--font-manrope), var(--font-noto-bengali), sans-serif;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
+  --font-sans: var(--font-manrope), var(--font-noto-bengali), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-space-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -41,130 +33,491 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Aster semantic status colors as utilities: text-success, bg-warning-surface, … */
+  --color-success: var(--as-semantic-color-status-success-text);
+  --color-success-surface: var(--as-semantic-color-surface-success);
+  --color-warning: var(--as-semantic-color-status-warning-text);
+  --color-warning-surface: var(--as-semantic-color-surface-warning);
+  --color-critical: var(--as-semantic-color-status-critical-text);
+  --color-critical-surface: var(--as-semantic-color-surface-critical);
+  --color-info: var(--as-semantic-color-status-focus-text);
+  --color-info-surface: var(--as-semantic-color-surface-focus);
+  --color-subtle: var(--as-semantic-color-surface-subtle);
+  --color-border-strong: var(--as-semantic-color-border-strong);
+
+  /* Aster radii: 4 (min), 8 (default), 12 (containers), pill. */
+  --radius-sm: var(--as-radius-sm);
+  --radius-md: var(--as-radius-md);
+  --radius-lg: var(--as-radius-lg);
+  --radius-xl: var(--as-radius-lg);
+  --radius-2xl: var(--as-radius-lg);
+  --radius-3xl: 16px;
+
+  --shadow-card: var(--as-semantic-elevation-shadow-card);
+  --shadow-menu: var(--as-semantic-elevation-shadow-menu);
+  --shadow-modal: var(--as-semantic-elevation-shadow-modal);
+
+  /* Legacy palette classes (stone-*, amber-*, …) used across the app resolve to
+     Aster colors and switch with the theme. Neutrals invert in light mode, so a
+     dark-designed "bg-stone-950 text-stone-200" reads as white with dark ink.
+     Hues map to Aster status colors: amber/orange/yellow = warning,
+     emerald/green/lime/teal = success, rose/red/pink = critical,
+     sky/cyan/blue = info, violet/purple/indigo/fuchsia = active. */
+  --color-white: var(--ink-inverse-white);
+  --color-black: var(--ink-inverse-black);
+  --color-stone-50: var(--n-50);
+  --color-stone-100: var(--n-100);
+  --color-stone-200: var(--n-200);
+  --color-stone-300: var(--n-300);
+  --color-stone-400: var(--n-400);
+  --color-stone-500: var(--n-500);
+  --color-stone-600: var(--n-600);
+  --color-stone-700: var(--n-700);
+  --color-stone-800: var(--n-800);
+  --color-stone-900: var(--n-900);
+  --color-stone-950: var(--n-950);
+  --color-zinc-50: var(--n-50);
+  --color-zinc-100: var(--n-100);
+  --color-zinc-200: var(--n-200);
+  --color-zinc-300: var(--n-300);
+  --color-zinc-400: var(--n-400);
+  --color-zinc-500: var(--n-500);
+  --color-zinc-600: var(--n-600);
+  --color-zinc-700: var(--n-700);
+  --color-zinc-800: var(--n-800);
+  --color-zinc-900: var(--n-900);
+  --color-zinc-950: var(--n-950);
+  --color-slate-50: var(--n-50);
+  --color-slate-100: var(--n-100);
+  --color-slate-200: var(--n-200);
+  --color-slate-300: var(--n-300);
+  --color-slate-400: var(--n-400);
+  --color-slate-500: var(--n-500);
+  --color-slate-600: var(--n-600);
+  --color-slate-700: var(--n-700);
+  --color-slate-800: var(--n-800);
+  --color-slate-900: var(--n-900);
+  --color-slate-950: var(--n-950);
+  --color-neutral-50: var(--n-50);
+  --color-neutral-100: var(--n-100);
+  --color-neutral-200: var(--n-200);
+  --color-neutral-300: var(--n-300);
+  --color-neutral-400: var(--n-400);
+  --color-neutral-500: var(--n-500);
+  --color-neutral-600: var(--n-600);
+  --color-neutral-700: var(--n-700);
+  --color-neutral-800: var(--n-800);
+  --color-neutral-900: var(--n-900);
+  --color-neutral-950: var(--n-950);
+  --color-gray-50: var(--n-50);
+  --color-gray-100: var(--n-100);
+  --color-gray-200: var(--n-200);
+  --color-gray-300: var(--n-300);
+  --color-gray-400: var(--n-400);
+  --color-gray-500: var(--n-500);
+  --color-gray-600: var(--n-600);
+  --color-gray-700: var(--n-700);
+  --color-gray-800: var(--n-800);
+  --color-gray-900: var(--n-900);
+  --color-gray-950: var(--n-950);
+  --color-amber-50: var(--warning-50);
+  --color-amber-100: var(--warning-100);
+  --color-amber-200: var(--warning-200);
+  --color-amber-300: var(--warning-300);
+  --color-amber-400: var(--warning-400);
+  --color-amber-500: var(--warning-500);
+  --color-amber-600: var(--warning-600);
+  --color-amber-700: var(--warning-700);
+  --color-amber-800: var(--warning-800);
+  --color-amber-900: var(--warning-900);
+  --color-amber-950: var(--warning-950);
+  --color-orange-50: var(--warning-50);
+  --color-orange-100: var(--warning-100);
+  --color-orange-200: var(--warning-200);
+  --color-orange-300: var(--warning-300);
+  --color-orange-400: var(--warning-400);
+  --color-orange-500: var(--warning-500);
+  --color-orange-600: var(--warning-600);
+  --color-orange-700: var(--warning-700);
+  --color-orange-800: var(--warning-800);
+  --color-orange-900: var(--warning-900);
+  --color-orange-950: var(--warning-950);
+  --color-yellow-50: var(--warning-50);
+  --color-yellow-100: var(--warning-100);
+  --color-yellow-200: var(--warning-200);
+  --color-yellow-300: var(--warning-300);
+  --color-yellow-400: var(--warning-400);
+  --color-yellow-500: var(--warning-500);
+  --color-yellow-600: var(--warning-600);
+  --color-yellow-700: var(--warning-700);
+  --color-yellow-800: var(--warning-800);
+  --color-yellow-900: var(--warning-900);
+  --color-yellow-950: var(--warning-950);
+  --color-emerald-50: var(--success-50);
+  --color-emerald-100: var(--success-100);
+  --color-emerald-200: var(--success-200);
+  --color-emerald-300: var(--success-300);
+  --color-emerald-400: var(--success-400);
+  --color-emerald-500: var(--success-500);
+  --color-emerald-600: var(--success-600);
+  --color-emerald-700: var(--success-700);
+  --color-emerald-800: var(--success-800);
+  --color-emerald-900: var(--success-900);
+  --color-emerald-950: var(--success-950);
+  --color-green-50: var(--success-50);
+  --color-green-100: var(--success-100);
+  --color-green-200: var(--success-200);
+  --color-green-300: var(--success-300);
+  --color-green-400: var(--success-400);
+  --color-green-500: var(--success-500);
+  --color-green-600: var(--success-600);
+  --color-green-700: var(--success-700);
+  --color-green-800: var(--success-800);
+  --color-green-900: var(--success-900);
+  --color-green-950: var(--success-950);
+  --color-lime-50: var(--success-50);
+  --color-lime-100: var(--success-100);
+  --color-lime-200: var(--success-200);
+  --color-lime-300: var(--success-300);
+  --color-lime-400: var(--success-400);
+  --color-lime-500: var(--success-500);
+  --color-lime-600: var(--success-600);
+  --color-lime-700: var(--success-700);
+  --color-lime-800: var(--success-800);
+  --color-lime-900: var(--success-900);
+  --color-lime-950: var(--success-950);
+  --color-teal-50: var(--success-50);
+  --color-teal-100: var(--success-100);
+  --color-teal-200: var(--success-200);
+  --color-teal-300: var(--success-300);
+  --color-teal-400: var(--success-400);
+  --color-teal-500: var(--success-500);
+  --color-teal-600: var(--success-600);
+  --color-teal-700: var(--success-700);
+  --color-teal-800: var(--success-800);
+  --color-teal-900: var(--success-900);
+  --color-teal-950: var(--success-950);
+  --color-rose-50: var(--critical-50);
+  --color-rose-100: var(--critical-100);
+  --color-rose-200: var(--critical-200);
+  --color-rose-300: var(--critical-300);
+  --color-rose-400: var(--critical-400);
+  --color-rose-500: var(--critical-500);
+  --color-rose-600: var(--critical-600);
+  --color-rose-700: var(--critical-700);
+  --color-rose-800: var(--critical-800);
+  --color-rose-900: var(--critical-900);
+  --color-rose-950: var(--critical-950);
+  --color-red-50: var(--critical-50);
+  --color-red-100: var(--critical-100);
+  --color-red-200: var(--critical-200);
+  --color-red-300: var(--critical-300);
+  --color-red-400: var(--critical-400);
+  --color-red-500: var(--critical-500);
+  --color-red-600: var(--critical-600);
+  --color-red-700: var(--critical-700);
+  --color-red-800: var(--critical-800);
+  --color-red-900: var(--critical-900);
+  --color-red-950: var(--critical-950);
+  --color-pink-50: var(--critical-50);
+  --color-pink-100: var(--critical-100);
+  --color-pink-200: var(--critical-200);
+  --color-pink-300: var(--critical-300);
+  --color-pink-400: var(--critical-400);
+  --color-pink-500: var(--critical-500);
+  --color-pink-600: var(--critical-600);
+  --color-pink-700: var(--critical-700);
+  --color-pink-800: var(--critical-800);
+  --color-pink-900: var(--critical-900);
+  --color-pink-950: var(--critical-950);
+  --color-sky-50: var(--info-50);
+  --color-sky-100: var(--info-100);
+  --color-sky-200: var(--info-200);
+  --color-sky-300: var(--info-300);
+  --color-sky-400: var(--info-400);
+  --color-sky-500: var(--info-500);
+  --color-sky-600: var(--info-600);
+  --color-sky-700: var(--info-700);
+  --color-sky-800: var(--info-800);
+  --color-sky-900: var(--info-900);
+  --color-sky-950: var(--info-950);
+  --color-cyan-50: var(--info-50);
+  --color-cyan-100: var(--info-100);
+  --color-cyan-200: var(--info-200);
+  --color-cyan-300: var(--info-300);
+  --color-cyan-400: var(--info-400);
+  --color-cyan-500: var(--info-500);
+  --color-cyan-600: var(--info-600);
+  --color-cyan-700: var(--info-700);
+  --color-cyan-800: var(--info-800);
+  --color-cyan-900: var(--info-900);
+  --color-cyan-950: var(--info-950);
+  --color-blue-50: var(--info-50);
+  --color-blue-100: var(--info-100);
+  --color-blue-200: var(--info-200);
+  --color-blue-300: var(--info-300);
+  --color-blue-400: var(--info-400);
+  --color-blue-500: var(--info-500);
+  --color-blue-600: var(--info-600);
+  --color-blue-700: var(--info-700);
+  --color-blue-800: var(--info-800);
+  --color-blue-900: var(--info-900);
+  --color-blue-950: var(--info-950);
+  --color-violet-50: var(--active-50);
+  --color-violet-100: var(--active-100);
+  --color-violet-200: var(--active-200);
+  --color-violet-300: var(--active-300);
+  --color-violet-400: var(--active-400);
+  --color-violet-500: var(--active-500);
+  --color-violet-600: var(--active-600);
+  --color-violet-700: var(--active-700);
+  --color-violet-800: var(--active-800);
+  --color-violet-900: var(--active-900);
+  --color-violet-950: var(--active-950);
+  --color-purple-50: var(--active-50);
+  --color-purple-100: var(--active-100);
+  --color-purple-200: var(--active-200);
+  --color-purple-300: var(--active-300);
+  --color-purple-400: var(--active-400);
+  --color-purple-500: var(--active-500);
+  --color-purple-600: var(--active-600);
+  --color-purple-700: var(--active-700);
+  --color-purple-800: var(--active-800);
+  --color-purple-900: var(--active-900);
+  --color-purple-950: var(--active-950);
+  --color-indigo-50: var(--active-50);
+  --color-indigo-100: var(--active-100);
+  --color-indigo-200: var(--active-200);
+  --color-indigo-300: var(--active-300);
+  --color-indigo-400: var(--active-400);
+  --color-indigo-500: var(--active-500);
+  --color-indigo-600: var(--active-600);
+  --color-indigo-700: var(--active-700);
+  --color-indigo-800: var(--active-800);
+  --color-indigo-900: var(--active-900);
+  --color-indigo-950: var(--active-950);
+  --color-fuchsia-50: var(--active-50);
+  --color-fuchsia-100: var(--active-100);
+  --color-fuchsia-200: var(--active-200);
+  --color-fuchsia-300: var(--active-300);
+  --color-fuchsia-400: var(--active-400);
+  --color-fuchsia-500: var(--active-500);
+  --color-fuchsia-600: var(--active-600);
+  --color-fuchsia-700: var(--active-700);
+  --color-fuchsia-800: var(--active-800);
+  --color-fuchsia-900: var(--active-900);
+  --color-fuchsia-950: var(--active-950);
 }
 
-/*
- * Chash Orbit — dark "mission control" theme
- * The whole app is permanently in dark mode (no theme switcher). The palette
- * is a deep space backdrop with cyan/amber accents — NASA mission-control
- * feel without neon.
- */
-:root {
-  --radius: 0.625rem;
+:root,
+[data-theme="light"] {
+  --as-typography-font-family-sans: var(--font-manrope), var(--font-noto-bengali), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --as-typography-font-family-mono: var(--font-space-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Space backdrop */
-  --background: oklch(0.07 0.03 240);            /* deep navy-black */
-  --foreground: oklch(0.96 0.01 220);            /* near-white */
+  --radius: var(--as-radius-lg);
+  --background: var(--as-semantic-color-surface-canvas);
+  --foreground: var(--as-semantic-color-text-default);
+  --card: var(--as-semantic-color-surface-card);
+  --card-foreground: var(--as-semantic-color-text-default);
+  --popover: var(--as-semantic-color-surface-canvas);
+  --popover-foreground: var(--as-semantic-color-text-default);
+  --primary: var(--as-semantic-color-interactive-primary);
+  --primary-foreground: var(--as-semantic-color-interactive-primary-text);
+  --secondary: var(--as-semantic-color-surface-subtle);
+  --secondary-foreground: var(--as-semantic-color-text-default);
+  --muted: var(--as-semantic-color-surface-muted);
+  --muted-foreground: var(--as-semantic-color-text-muted);
+  --accent: var(--as-semantic-color-surface-subtle);
+  --accent-foreground: var(--as-semantic-color-text-default);
+  --destructive: var(--as-semantic-color-status-critical-text);
+  --border: var(--as-semantic-color-border-subtle);
+  --input: var(--as-semantic-color-border-strong);
+  --ring: var(--as-semantic-color-border-focus);
+  --chart-1: var(--as-semantic-color-status-warning-text);
+  --chart-2: var(--as-semantic-color-status-focus-text);
+  --chart-3: var(--as-semantic-color-status-success-text);
+  --chart-4: var(--as-semantic-color-status-active-text);
+  --chart-5: var(--as-semantic-color-status-critical-text);
 
-  /* Cards / panels — slightly lifted from backdrop */
-  --card: oklch(0.12 0.025 240);
-  --card-foreground: oklch(0.96 0.01 220);
-  --popover: oklch(0.14 0.03 240);
-  --popover-foreground: oklch(0.96 0.01 220);
+  --ink-inverse-white: #121212;
+  --ink-inverse-black: #ffffff;
+  --n-50: #0f0f0f;
+  --n-100: #121212;
+  --n-200: #1e1e1e;
+  --n-300: #333333;
+  --n-400: #555555;
+  --n-500: #666666;
+  --n-600: #8a8a8a;
+  --n-700: #cfcfcf;
+  --n-800: #e0e0e0;
+  --n-900: #f5f5f5;
+  --n-950: #ffffff;
+  --warning-50: var(--as-color-primitive-status-warning-default);
+  --warning-100: var(--as-color-primitive-status-warning-default);
+  --warning-200: var(--as-color-primitive-status-warning-default);
+  --warning-300: var(--as-color-primitive-status-warning-default);
+  --warning-400: var(--as-color-primitive-status-warning-default);
+  --warning-500: var(--as-color-primitive-status-warning-default);
+  --warning-600: var(--as-color-primitive-status-warning-default);
+  --warning-700: var(--as-color-primitive-status-warning-default);
+  --warning-800: var(--as-color-primitive-status-warning-surface-light);
+  --warning-900: var(--as-color-primitive-status-warning-surface-light);
+  --warning-950: var(--as-color-primitive-status-warning-surface-light);
+  --success-50: var(--as-color-primitive-status-success-default);
+  --success-100: var(--as-color-primitive-status-success-default);
+  --success-200: var(--as-color-primitive-status-success-default);
+  --success-300: var(--as-color-primitive-status-success-default);
+  --success-400: var(--as-color-primitive-status-success-default);
+  --success-500: var(--as-color-primitive-status-success-default);
+  --success-600: var(--as-color-primitive-status-success-default);
+  --success-700: var(--as-color-primitive-status-success-default);
+  --success-800: var(--as-color-primitive-status-success-surface-light);
+  --success-900: var(--as-color-primitive-status-success-surface-light);
+  --success-950: var(--as-color-primitive-status-success-surface-light);
+  --critical-50: var(--as-color-primitive-status-critical-default);
+  --critical-100: var(--as-color-primitive-status-critical-default);
+  --critical-200: var(--as-color-primitive-status-critical-default);
+  --critical-300: var(--as-color-primitive-status-critical-default);
+  --critical-400: var(--as-color-primitive-status-critical-default);
+  --critical-500: var(--as-color-primitive-status-critical-default);
+  --critical-600: var(--as-color-primitive-status-critical-default);
+  --critical-700: var(--as-color-primitive-status-critical-default);
+  --critical-800: var(--as-color-primitive-status-critical-surface-light);
+  --critical-900: var(--as-color-primitive-status-critical-surface-light);
+  --critical-950: var(--as-color-primitive-status-critical-surface-light);
+  --info-50: var(--as-color-primitive-status-info-default);
+  --info-100: var(--as-color-primitive-status-info-default);
+  --info-200: var(--as-color-primitive-status-info-default);
+  --info-300: var(--as-color-primitive-status-info-default);
+  --info-400: var(--as-color-primitive-status-info-default);
+  --info-500: var(--as-color-primitive-status-info-default);
+  --info-600: var(--as-color-primitive-status-info-default);
+  --info-700: var(--as-color-primitive-status-info-default);
+  --info-800: var(--as-color-primitive-status-info-surface-light);
+  --info-900: var(--as-color-primitive-status-info-surface-light);
+  --info-950: var(--as-color-primitive-status-info-surface-light);
+  --active-50: var(--as-color-primitive-status-active-default);
+  --active-100: var(--as-color-primitive-status-active-default);
+  --active-200: var(--as-color-primitive-status-active-default);
+  --active-300: var(--as-color-primitive-status-active-default);
+  --active-400: var(--as-color-primitive-status-active-default);
+  --active-500: var(--as-color-primitive-status-active-default);
+  --active-600: var(--as-color-primitive-status-active-default);
+  --active-700: var(--as-color-primitive-status-active-default);
+  --active-800: var(--as-color-primitive-status-active-surface-light);
+  --active-900: var(--as-color-primitive-status-active-surface-light);
+  --active-950: var(--as-color-primitive-status-active-surface-light);
+}
 
-  /* Primary = warm amber (selected-location marker color) */
-  --primary: oklch(0.78 0.16 75);                 /* amber */
-  --primary-foreground: oklch(0.15 0.03 240);
-
-  /* Secondary = subtle elevated panel */
-  --secondary: oklch(0.18 0.025 240);
-  --secondary-foreground: oklch(0.92 0.01 220);
-
-  /* Muted = subdued labels */
-  --muted: oklch(0.16 0.02 240);
-  --muted-foreground: oklch(0.62 0.02 220);
-
-  /* Accent = cyan (atmosphere / orbital rings) */
-  --accent: oklch(0.18 0.05 200);
-  --accent-foreground: oklch(0.86 0.07 200);
-
-  --destructive: oklch(0.68 0.20 25);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 12%);
-  --ring: oklch(0.62 0.12 200);
-
-  /* Chart palette */
-  --chart-1: oklch(0.78 0.16 75);     /* amber   — temperature */
-  --chart-2: oklch(0.7 0.13 200);     /* cyan    — water */
-  --chart-3: oklch(0.72 0.18 140);    /* green   — vegetation */
-  --chart-4: oklch(0.7 0.16 290);     /* violet  — soil */
-  --chart-5: oklch(0.72 0.14 30);     /* orange  — risks */
-
-  --sidebar: oklch(0.10 0.02 240);
-  --sidebar-foreground: oklch(0.96 0.01 220);
-  --sidebar-primary: oklch(0.78 0.16 75);
-  --sidebar-primary-foreground: oklch(0.15 0.03 240);
-  --sidebar-accent: oklch(0.18 0.05 200);
-  --sidebar-accent-foreground: oklch(0.86 0.07 200);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.62 0.12 200);
+[data-theme="dark"] {
+  --popover: var(--as-semantic-color-surface-card);
+  --ink-inverse-white: #ffffff;
+  --ink-inverse-black: #000000;
+  --n-50: #fafafa;
+  --n-100: #f5f5f5;
+  --n-200: #e0e0e0;
+  --n-300: #cccccc;
+  --n-400: #aaaaaa;
+  --n-500: #8c8c8c;
+  --n-600: #6b6b6b;
+  --n-700: #444444;
+  --n-800: #333333;
+  --n-900: #1e1e1e;
+  --n-950: #121212;
+  --warning-50: var(--as-color-primitive-status-warning-subtle);
+  --warning-100: var(--as-color-primitive-status-warning-subtle);
+  --warning-200: var(--as-color-primitive-status-warning-subtle);
+  --warning-300: var(--as-color-primitive-status-warning-subtle);
+  --warning-400: var(--as-color-primitive-status-warning-subtle);
+  --warning-500: var(--as-color-primitive-status-warning-subtle);
+  --warning-600: var(--as-color-primitive-status-warning-default);
+  --warning-700: var(--as-color-primitive-status-warning-default);
+  --warning-800: var(--as-color-primitive-status-warning-surface-dark);
+  --warning-900: var(--as-color-primitive-status-warning-surface-dark);
+  --warning-950: var(--as-color-primitive-status-warning-surface-dark);
+  --success-50: var(--as-color-primitive-status-success-subtle);
+  --success-100: var(--as-color-primitive-status-success-subtle);
+  --success-200: var(--as-color-primitive-status-success-subtle);
+  --success-300: var(--as-color-primitive-status-success-subtle);
+  --success-400: var(--as-color-primitive-status-success-subtle);
+  --success-500: var(--as-color-primitive-status-success-subtle);
+  --success-600: var(--as-color-primitive-status-success-default);
+  --success-700: var(--as-color-primitive-status-success-default);
+  --success-800: var(--as-color-primitive-status-success-surface-dark);
+  --success-900: var(--as-color-primitive-status-success-surface-dark);
+  --success-950: var(--as-color-primitive-status-success-surface-dark);
+  --critical-50: var(--as-color-primitive-status-critical-subtle);
+  --critical-100: var(--as-color-primitive-status-critical-subtle);
+  --critical-200: var(--as-color-primitive-status-critical-subtle);
+  --critical-300: var(--as-color-primitive-status-critical-subtle);
+  --critical-400: var(--as-color-primitive-status-critical-subtle);
+  --critical-500: var(--as-color-primitive-status-critical-subtle);
+  --critical-600: var(--as-color-primitive-status-critical-default);
+  --critical-700: var(--as-color-primitive-status-critical-default);
+  --critical-800: var(--as-color-primitive-status-critical-surface-dark);
+  --critical-900: var(--as-color-primitive-status-critical-surface-dark);
+  --critical-950: var(--as-color-primitive-status-critical-surface-dark);
+  --info-50: var(--as-color-primitive-status-info-subtle);
+  --info-100: var(--as-color-primitive-status-info-subtle);
+  --info-200: var(--as-color-primitive-status-info-subtle);
+  --info-300: var(--as-color-primitive-status-info-subtle);
+  --info-400: var(--as-color-primitive-status-info-subtle);
+  --info-500: var(--as-color-primitive-status-info-subtle);
+  --info-600: var(--as-color-primitive-status-info-default);
+  --info-700: var(--as-color-primitive-status-info-default);
+  --info-800: var(--as-color-primitive-status-info-surface-dark);
+  --info-900: var(--as-color-primitive-status-info-surface-dark);
+  --info-950: var(--as-color-primitive-status-info-surface-dark);
+  --active-50: var(--as-color-primitive-status-active-subtle);
+  --active-100: var(--as-color-primitive-status-active-subtle);
+  --active-200: var(--as-color-primitive-status-active-subtle);
+  --active-300: var(--as-color-primitive-status-active-subtle);
+  --active-400: var(--as-color-primitive-status-active-subtle);
+  --active-500: var(--as-color-primitive-status-active-subtle);
+  --active-600: var(--as-color-primitive-status-active-default);
+  --active-700: var(--as-color-primitive-status-active-default);
+  --active-800: var(--as-color-primitive-status-active-surface-dark);
+  --active-900: var(--as-color-primitive-status-active-surface-dark);
+  --active-950: var(--as-color-primitive-status-active-surface-dark);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+  }
+  :focus-visible {
+    outline: var(--as-elevation-border-focus) solid var(--as-semantic-color-border-focus);
+    outline-offset: 2px;
+  }
+  html {
+    color-scheme: light;
+  }
+  html[data-theme="dark"] {
+    color-scheme: dark;
   }
   body {
     @apply bg-background text-foreground;
-    background-image:
-      radial-gradient(900px circle at 20% -10%, oklch(0.18 0.08 240 / 0.5), transparent 50%),
-      radial-gradient(700px circle at 90% 110%, oklch(0.18 0.08 200 / 0.35), transparent 50%);
-    background-attachment: fixed;
+    font-family: var(--as-typography-font-family-sans);
+    font-size: var(--as-typography-font-size-base);
+    line-height: var(--as-typography-line-height-normal);
   }
-  html {
-    color-scheme: dark;
+  h1, h2, h3, h4 {
+    line-height: var(--as-typography-line-height-tight);
+    letter-spacing: -0.01em;
   }
-}
-
-/* Starfield — extremely subtle dot pattern via radial-gradient stack */
-.starfield::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(1px 1px at 20% 30%, oklch(0.95 0.01 220 / 0.5), transparent),
-    radial-gradient(1px 1px at 60% 70%, oklch(0.95 0.01 220 / 0.35), transparent),
-    radial-gradient(1px 1px at 80% 20%, oklch(0.95 0.01 220 / 0.4), transparent),
-    radial-gradient(1px 1px at 40% 80%, oklch(0.95 0.01 220 / 0.3), transparent),
-    radial-gradient(1px 1px at 90% 60%, oklch(0.95 0.01 220 / 0.4), transparent),
-    radial-gradient(1px 1px at 10% 60%, oklch(0.95 0.01 220 / 0.3), transparent);
-  background-size: 200px 200px, 300px 300px, 250px 250px, 180px 180px, 220px 220px, 280px 280px;
-  z-index: 0;
-}
-
-/* Glassy panel — used for cards overlaid on the globe */
-.glass-panel {
-  background: oklch(0.12 0.025 240 / 0.7);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid oklch(1 0 0 / 0.08);
-}
-
-/* Subtle glowing scan-line accent for "mission control" feel */
-.scanline {
-  position: relative;
-}
-.scanline::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(transparent 50%, oklch(0.86 0.07 200 / 0.04) 50%);
-  background-size: 100% 3px;
-  mix-blend-mode: overlay;
-  opacity: 0.5;
 }
 
 /* Custom scrollbar — small, themed */
 .fs-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
 .fs-scroll::-webkit-scrollbar-track { background: transparent; }
-.fs-scroll::-webkit-scrollbar-thumb { background: oklch(1 0 0 / 0.12); border-radius: 4px; }
-.fs-scroll::-webkit-scrollbar-thumb:hover { background: oklch(1 0 0 / 0.2); }
+.fs-scroll::-webkit-scrollbar-thumb { background: var(--as-semantic-elevation-scrollbar); border-radius: var(--as-radius-sm); }
+.fs-scroll::-webkit-scrollbar-thumb:hover { background: var(--as-semantic-color-border-strong); }
 
 /* Keep Leaflet zoom controls clear of the map's top-left branding. */
 .field-map .leaflet-top.leaflet-left {
@@ -187,10 +540,6 @@
     background: #ffffff !important;
     color: #111111 !important;
     background-image: none !important;
-  }
-  .starfield::before,
-  .scanline::after {
-    display: none !important;
   }
   .no-print,
   nav,

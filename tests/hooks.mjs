@@ -43,5 +43,14 @@ export async function resolve(specifier, context, nextResolve) {
     }
   }
 
-  return nextResolve(specifier, context);
+  try {
+    return await nextResolve(specifier, context);
+  } catch (error) {
+    // CommonJS packages without an "exports" map (e.g. `next/server`) need the
+    // file extension under strict ESM resolution; retry with `.js`.
+    if (error?.code === 'ERR_MODULE_NOT_FOUND' && /^[@a-z]/.test(specifier) && !specifier.endsWith('.js')) {
+      return nextResolve(`${specifier}.js`, context);
+    }
+    throw error;
+  }
 }

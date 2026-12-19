@@ -11,6 +11,10 @@ import {
   type SoilType,
 } from '@/lib/crops';
 import { translateMessage, type Locale } from '@/lib/i18n';
+import { createRateLimiter, clientIp, tooManyRequests } from '@/lib/rate-limit';
+
+// Each analysis fans out to several NASA APIs; cap it per client.
+const analyzeLimiter = createRateLimiter({ limit: 20, windowMs: 60 * 1000 });
 
 // ── Request / response types ─────────────────────────────────────────────────
 interface AnalyzeBody {
@@ -42,6 +46,7 @@ function bad(msg: string, status = 400, locale: Locale = 'en') {
 export async function POST(req: Request) {
   let body: AnalyzeBody;
   let locale = requestLocale(req);
+  if (!analyzeLimiter.check(clientIp(req))) return tooManyRequests(locale);
   try {
     body = (await req.json()) as AnalyzeBody;
     if (body.locale === 'bn-BD') locale = 'bn-BD';
@@ -287,6 +292,9 @@ export async function POST(req: Request) {
       overallAttribution: env.overallAttribution,
       rawPower: env.rawPower, // daily series for the Signals temperature chart
       extras: env.extras ?? null,
+      // Omitted (undefined) when unavailable; the Signals panel then says so.
+      topography: env.topography,
+      ecostress: env.ecostress,
     },
     viability: result.viability,
     risks: result.risks,

@@ -4,6 +4,7 @@
 // result.
 
 import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
 import type { Environment } from '@/lib/nasa/environment';
 import type { VegetationAnalysis } from '@/lib/nasa/modis';
 import { revivePowerSeries } from '@/lib/nasa/revive-power';
@@ -94,6 +95,11 @@ interface AppState {
   advisorChatHistory: any[];
   advisorReport: any | null;
 
+  /** Plain-language message from the last failed analysis (null when fine). */
+  analysisError: string | null;
+  /** Inputs of the last analysis request, kept so "Try again" can resend it. */
+  lastRequest: { inputs: FarmerInputs; meta: AnalysisMeta } | null;
+
   // Actions
   setView: (v: View) => void;
   setDashboardTab: (t: DashboardTab) => void;
@@ -105,11 +111,55 @@ interface AppState {
   setAdvisorChatHistory: (history: any[]) => void;
   setAdvisorReport: (report: any | null) => void;
   // Saves the inputs, shows the analyzing screen, and calls the analyze API.
-  runAnalysis: (inputs: FarmerInputs, meta: { locationName: string; country?: string; locale?: Locale }) => Promise<void>;
+  runAnalysis: (inputs: FarmerInputs, meta: AnalysisMeta) => Promise<void>;
+  retryAnalysis: () => Promise<void>;
+  clearAnalysisError: () => void;
   reset: () => void;
 }
 
-export const useAppStore = create<AppState>((set) => ({
+export interface AnalysisMeta {
+  locationName: string;
+  country?: string;
+  locale?: Locale;
+}
+
+// localStorage that never throws: a full quota or private mode just means the
+// plan is not kept after a reload. Writes are held back until the saved plan
+// has been restored; otherwise an early update on mount (e.g. the map
+// reporting "no polygon") would overwrite the saved plan with empty state.
+let planRestored = false;
+const safeLocalStorage = {
+  getItem: (key: string) => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  setItem: (key: string, value: string) => {
+    if (!planRestored) return;
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        // ignore
+      }
+    }
+  },
+  removeItem: (key: string) => {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // ignore
+    }
+  },
+};
+
+export const useAppStore = create<AppState>()(
+  persist(
+    (set, get) => ({
   view: 'home',
   dashboardTab: 'field',
   selected: null,
@@ -118,6 +168,8 @@ export const useAppStore = create<AppState>((set) => ({
   analysis: null,
   advisorChatHistory: [],
   advisorReport: null,
+  analysisError: null,
+  lastRequest: null,
   setView: (v) => set({ view: v }),
   setDashboardTab: (t) => set({ dashboardTab: t }),
   setSelected: (g) => set({ selected: g }),
@@ -152,23 +204,46 @@ export const useAppStore = create<AppState>((set) => ({
   setAdvisorChatHistory: (h) => set({ advisorChatHistory: h }),
   setAdvisorReport: (r) => set({ advisorReport: r }),
   runAnalysis: async (inputs, meta) => {
-    set({ inputs, view: 'analyzing', advisorReport: null, advisorChatHistory: [] });
+    set({
+      inputs,
+      lastRequest: { inputs, meta },
+      analysisError: null,
+      view: 'analyzing',
+      advisorReport: null,
+      advisorChatHistory: [],
+    });
     try {
       const res = await fetch('/api/field/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...inputs, ...meta }),
       });
-      const json = await res.json();
-      if (json.error) throw new Error(json.error);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.error) {
+        throw new Error(res.status === 429 ? 'busy' : 'server');
+      }
       set({ analysis: reviveAnalysis(json as FullAnalysis), view: 'dashboard' });
     } catch (e) {
-      // Surface error then bounce home
-      console.error(e);
-      set({ view: 'home' });
-      alert(`${translateMessage(meta.locale ?? 'en', 'Analysis failed')}: ${(e as Error).message}`);
+      // Shown to the farmer as a friendly message with "Try again".
+      console.warn('Analysis failed:', e);
+      const reason = (e as Error).message;
+      const message =
+        reason === 'busy'
+          ? 'Too many requests right now. Please wait a minute and try again.'
+          : reason === 'server'
+            ? 'We could not get the weather and soil data for your field. Please try again.'
+            : 'No internet connection, or the service did not answer. Check your connection and try again.';
+      set({
+        view: get().analysis ? 'dashboard' : 'home',
+        analysisError: translateMessage(meta.locale ?? 'en', message),
+      });
     }
   },
+  retryAnalysis: async () => {
+    const last = get().lastRequest;
+    if (last) await get().runAnalysis(last.inputs, last.meta);
+  },
+  clearAnalysisError: () => set({ analysisError: null }),
   reset: () =>
     set({
       view: 'home',
@@ -179,5 +254,37 @@ export const useAppStore = create<AppState>((set) => ({
       analysis: null,
       advisorChatHistory: [],
       advisorReport: null,
+      analysisError: null,
+      lastRequest: null,
     }),
-}));
+    }),
+    {
+      // Keep the farmer's last field and plan across page reloads.
+      name: 'chash-orbit-plan',
+      version: 1,
+      storage: createJSONStorage(() => safeLocalStorage),
+      // Rehydrated manually after mount (see SinglePageDashboard) so the
+      // server render and the first client render match.
+      skipHydration: true,
+      onRehydrateStorage: () => () => {
+        planRestored = true;
+      },
+      partialize: (state) => ({
+        selected: state.selected,
+        activePolygon: state.activePolygon,
+        inputs: state.inputs,
+        analysis: state.analysis,
+        lastRequest: state.lastRequest,
+      }),
+      merge: (persisted, current) => {
+        const saved = (persisted ?? {}) as Partial<AppState>;
+        return {
+          ...current,
+          ...saved,
+          analysis: saved.analysis ? reviveAnalysis(saved.analysis) : null,
+          view: saved.analysis ? 'dashboard' : current.view,
+        };
+      },
+    },
+  ),
+);

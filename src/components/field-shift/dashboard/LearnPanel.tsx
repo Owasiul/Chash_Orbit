@@ -117,44 +117,44 @@ export function LearnPanel({ analysis }: { analysis: FullAnalysis }) {
   return (
     <div className="space-y-4">
       {/* Title */}
-      <Card className="border-white/10 bg-card/50 p-4 sm:p-6">
-        <h2 className="text-xl font-light text-foreground sm:text-2xl">{t('About this analysis')}</h2>
+      <Card className="border-border bg-card/50 p-4 sm:p-6">
+        <h2 className="text-xl font-semibold text-foreground sm:text-2xl">{t('About this analysis')}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
         {t('Chash Orbit turns NASA Earth-observation data into a transparent field-level recommendation. NASA POWER provides live temperature and rainfall data. Soil moisture, NDVI, and additional soil metrics are derived estimates — we never falsely label sample data as live NASA data.')}
         </p>
       </Card>
 
       {/* Source table */}
-      <Card className="border-white/10 bg-card/50 p-4 sm:p-6">
-        <div className="mb-3 flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-amber-200/80">
+      <Card className="border-border bg-card/50 p-4 sm:p-6">
+        <div className="mb-3 flex items-center gap-1.5 text-xs text-foreground/80 font-medium">
           <Satellite className="size-3" />
-          {t('DATA SOURCES')}
+          {t('Data sources')}
         </div>
         <Table>
           <TableHeader>
-            <TableRow className="border-white/10">
-              <TableHead className="font-mono text-xs uppercase tracking-widest text-muted-foreground/70">
+            <TableRow className="border-border">
+              <TableHead className="text-xs text-muted-foreground/70 font-medium">
                 {t('Dataset')}
               </TableHead>
-              <TableHead className="font-mono text-xs uppercase tracking-widest text-muted-foreground/70">
+              <TableHead className="text-xs text-muted-foreground/70 font-medium">
                 {t('Source status')}
               </TableHead>
-              <TableHead className="font-mono text-xs uppercase tracking-widest text-muted-foreground/70">
+              <TableHead className="text-xs text-muted-foreground/70 font-medium">
                 {t('Resolution')}
               </TableHead>
-              <TableHead className="font-mono text-xs uppercase tracking-widest text-muted-foreground/70">
+              <TableHead className="text-xs text-muted-foreground/70 font-medium">
                 {t('Attribution')}
               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {analysis.sources.map(s => (
-              <TableRow key={s.name} className="border-white/5">
+              <TableRow key={s.name} className="border-border">
                 <TableCell className="py-3 text-sm text-foreground">{s.name}</TableCell>
                 <TableCell className="py-3">
                   <DataSourceBadge source={s.source} size="sm" />
                 </TableCell>
-                <TableCell className="py-3 font-mono text-xs text-amber-200/90">
+                <TableCell className="py-3 tabular-nums text-xs text-foreground/90">
                   {s.resolution ?? '0.5° (~50 km)'}
                 </TableCell>
                 <TableCell className="py-3 text-xs text-muted-foreground">{s.attribution}</TableCell>
@@ -165,15 +165,15 @@ export function LearnPanel({ analysis }: { analysis: FullAnalysis }) {
       </Card>
 
       {/* How we score */}
-      <Card className="border-white/10 bg-card/50 p-4 sm:p-6">
-        <div className="mb-3 flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-amber-200/80">
+      <Card className="border-border bg-card/50 p-4 sm:p-6">
+        <div className="mb-3 flex items-center gap-1.5 text-xs text-foreground/80 font-medium">
           <Coins className="size-3" />
-          {t('HOW WE SCORE')}
+          {t('How we score')}
         </div>
         <div className="space-y-2">
           {SCORE_EXPLANATIONS.map(s => (
-            <div key={s.name} className="flex items-start gap-3 rounded-md border border-white/5 bg-white/[0.02] px-3 py-2.5">
-              <span className="mt-0.5 text-amber-300/80">{s.icon}</span>
+            <div key={s.name} className="flex items-start gap-3 rounded-md border border-border bg-subtle/50 px-3 py-2.5">
+              <span className="mt-0.5 text-foreground/80">{s.icon}</span>
               <div>
                 <div className="text-sm font-medium text-foreground">{s.name}</div>
                 <div className="mt-0.5 text-xs text-muted-foreground">{s.desc}</div>
@@ -184,10 +184,10 @@ export function LearnPanel({ analysis }: { analysis: FullAnalysis }) {
       </Card>
 
       {/* Why these data sources */}
-      <Card className="border-white/10 bg-card/50 p-4 sm:p-6">
-        <div className="mb-3 flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-amber-200/80">
+      <Card className="border-border bg-card/50 p-4 sm:p-6">
+        <div className="mb-3 flex items-center gap-1.5 text-xs text-foreground/80 font-medium">
           <Info className="size-3" />
-          {t('WHY THESE DATA SOURCES')}
+          {t('Why these data sources')}
         </div>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {SOURCE_CARDS.map((s, i) => {
@@ -208,18 +208,18 @@ export function LearnPanel({ analysis }: { analysis: FullAnalysis }) {
                 </div>
                 <div className="mt-3 space-y-2 text-xs">
                   <div>
-                    <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground/70">
+                    <span className="text-xs text-muted-foreground/70 font-medium">
                       {t('Measures')}
                     </span>
                     <p className="mt-0.5 text-foreground/80">{s.measures}</p>
                   </div>
                   <div>
-                    <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground/70">
+                    <span className="text-xs text-muted-foreground/70 font-medium">
                       {t('Why Chash Orbit uses it')}
                     </span>
                     <p className="mt-0.5 text-foreground/80">{s.whyUse}</p>
                   </div>
-                  <div className="rounded-md border border-white/5 bg-black/20 px-2 py-1.5 text-muted-foreground italic">
+                  <div className="rounded-md border border-border bg-background/95 px-2 py-1.5 text-muted-foreground italic">
                     {s.auth}
                   </div>
                 </div>
@@ -230,7 +230,7 @@ export function LearnPanel({ analysis }: { analysis: FullAnalysis }) {
       </Card>
 
       {/* Footer attribution */}
-      <Card className="border-white/10 bg-card/40 p-4 sm:p-6">
+      <Card className="border-border bg-card/40 p-4 sm:p-6">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <Badge variant="outline" className="border-emerald-400/30 bg-emerald-400/10 text-emerald-200">
             <Satellite className="size-3" />
@@ -240,7 +240,7 @@ export function LearnPanel({ analysis }: { analysis: FullAnalysis }) {
             {t('Temperature & rainfall: NASA POWER (Langley Research Center). Soil moisture, NDVI, and additional soil metrics are derived estimates (see attributions above).')}
           </span>
         </div>
-        <p className="mt-2 font-mono text-xs uppercase tracking-widest text-muted-foreground/50">
+        <p className="mt-2 text-xs text-muted-foreground/50 font-medium">
           {t('Chash Orbit · NASA Space Apps Challenge · Earth-to-farm decision system')}
         </p>
       </Card>

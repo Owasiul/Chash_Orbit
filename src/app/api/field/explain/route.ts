@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import { generateText, Output } from 'ai';
 import { google } from '@ai-sdk/google';
 import { z } from 'zod';
+import { createRateLimiter, clientIp, tooManyRequests } from '@/lib/rate-limit';
+
+const explainLimiter = createRateLimiter({ limit: 10, windowMs: 60 * 1000 });
 import { translateMessage, type Locale } from '@/lib/i18n';
 
 export const maxDuration = 60; // Allow more time for LLM response
@@ -31,6 +34,7 @@ export async function POST(req: Request) {
   let locale: Locale = req.headers.get('accept-language')?.toLowerCase().startsWith('bn')
     ? 'bn-BD'
     : 'en';
+  if (!explainLimiter.check(clientIp(req))) return tooManyRequests(locale);
   try {
     const body = await req.json();
     const { analysis, locale: requestedLocale } = body;

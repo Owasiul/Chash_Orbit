@@ -1,27 +1,12 @@
 import { streamText, createUIMessageStream, createUIMessageStreamResponse } from 'ai';
 import { google } from '@ai-sdk/google';
 import { translateMessage, type Locale } from '@/lib/i18n';
+import { createRateLimiter, clientIp, tooManyRequests } from '@/lib/rate-limit';
 
 export const maxDuration = 60;
 
-// In-memory sliding window rate limiter per client IP
-const rateLimitMap = new Map<string, number[]>();
-const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
-const MAX_REQUESTS_PER_WINDOW = 30; // 30 requests per minute
+const chatLimiter = createRateLimiter({ limit: 30, windowMs: 60 * 1000 }); // 30 requests per minute
 const MAX_MESSAGE_LENGTH = 500; // Maximum allowed characters per message
-
-function checkRateLimit(ip: string): boolean {
-  const now = Date.now();
-  const timestamps = rateLimitMap.get(ip) || [];
-  const recent = timestamps.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
-  if (recent.length >= MAX_REQUESTS_PER_WINDOW) {
-    rateLimitMap.set(ip, recent);
-    return false;
-  }
-  recent.push(now);
-  rateLimitMap.set(ip, recent);
-  return true;
-}
 
 /**
  * Deterministic grounded answer generator when LLM API key is not configured or offline.
@@ -153,23 +138,7 @@ export async function POST(req: Request) {
     ? 'bn-BD'
     : 'en';
   try {
-    const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'anonymous';
-    if (!checkRateLimit(clientIp)) {
-      return new Response(
-        JSON.stringify({
-          error: locale === 'bn-BD'
-            ? 'খুব বেশি অনুরোধ এসেছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।'
-            : 'Too many requests. Please wait a minute before sending more messages.',
-        }),
-        {
-          status: 429,
-          headers: {
-            'Content-Type': 'application/json',
-            'Retry-After': '60',
-          },
-        }
-      );
-    }
+    if (!chatLimiter.check(clientIp(req))) return tooManyRequests(locale);
 
     const { messages, analysis, locale: requestedLocale } = await req.json();
     locale = requestedLocale === 'bn' || requestedLocale === 'bn-BD' ? 'bn-BD' : locale;

@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowLeft, Loader2, Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { CropWorkspace } from "@/components/field-shift/dashboard/CropWorkspace";
 import { useAppStore } from "@/lib/store";
 import { SAMPLE_FARMS } from "@/lib/location";
@@ -41,30 +42,36 @@ export default function CropWorkspacePage() {
     }
   }, [runAnalysis, locale]);
 
-  // If no analysis is loaded when visiting directly, auto-load demo
+  // Restore the farmer's saved plan first; only load the sample farm when
+  // there is nothing saved in this browser.
+  const [restored, setRestored] = React.useState(false);
   React.useEffect(() => {
-    if (!analysis && !loadingDemo) {
+    void Promise.resolve(useAppStore.persist.rehydrate()).finally(() => setRestored(true));
+  }, []);
+
+  React.useEffect(() => {
+    if (restored && !analysis && !loadingDemo) {
       void loadSampleAnalysis("rajshahi");
     }
-  }, [analysis, loadingDemo, loadSampleAnalysis]);
+  }, [restored, analysis, loadingDemo, loadSampleAnalysis]);
 
   return (
     <main className="min-h-dvh bg-background text-foreground">
       {/* Top Bar */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-background/80 px-4 py-3 backdrop-blur-md sm:px-6">
+      <header className="sticky top-0 z-40 border-b border-border bg-background/90 px-4 py-2.5 backdrop-blur-md sm:px-6">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-amber-400/40 hover:bg-amber-400/10 hover:text-amber-200"
-          >
-            <ArrowLeft className="size-3.5" />
-            {t('Back to Chash Orbit')}
-          </Link>
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/">
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              {t('Back to Chash Orbit')}
+            </Link>
+          </Button>
 
           <div className="flex items-center gap-2">
-            <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground hidden sm:inline">
+            <span className="hidden text-xs font-medium text-muted-foreground sm:inline">
               {t('NASA Earth Observation')}
             </span>
+            <ThemeToggle />
           </div>
         </div>
       </header>
@@ -75,7 +82,7 @@ export default function CropWorkspacePage() {
           <CropWorkspace analysis={analysis} />
         ) : (
           <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">
-            <div className="flex size-12 items-center justify-center rounded-full border border-amber-400/30 bg-amber-400/10 text-amber-300">
+            <div className="flex size-12 items-center justify-center rounded-full border border-border-strong bg-subtle text-foreground">
               <Loader2 className="size-6 animate-spin" />
             </div>
             <div className="space-y-1">
@@ -90,9 +97,9 @@ export default function CropWorkspacePage() {
               size="sm"
               variant="outline"
               onClick={() => void loadSampleAnalysis("rajshahi")}
-              className="mt-2 border-amber-400/30 bg-amber-400/10 text-xs text-amber-200 hover:bg-amber-400/20"
+              className="mt-2"
             >
-              <Sprout className="size-3.5 mr-1.5" />
+              <Sprout className="size-3.5" aria-hidden="true" />
               {t('Reload Sample Farm Analysis')}
             </Button>
           </div>

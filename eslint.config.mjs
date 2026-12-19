@@ -17,7 +17,7 @@ const eslintConfig = [...nextCoreWebVitals, ...nextTypescript, {
     "@typescript-eslint/no-unused-disable-directive": "off",
     
     // React rules
-    "react-hooks/exhaustive-deps": "off",
+    "react-hooks/exhaustive-deps": "warn",
     "react-hooks/purity": "off",
     "react-hooks/set-state-in-effect": "off",
     "react-hooks/immutability": "off",
@@ -34,15 +34,15 @@ const eslintConfig = [...nextCoreWebVitals, ...nextTypescript, {
     "prefer-const": "off",
     "no-unused-vars": "off",
     "no-console": "off",
-    "no-debugger": "off",
+    "no-debugger": "warn",
     "no-empty": "off",
     "no-irregular-whitespace": "off",
-    "no-case-declarations": "off",
-    "no-fallthrough": "off",
+    "no-case-declarations": "warn",
+    "no-fallthrough": "warn",
     "no-mixed-spaces-and-tabs": "off",
     "no-redeclare": "off",
-    "no-undef": "off",
-    "no-unreachable": "off",
+    "no-undef": "off", // TypeScript already checks undefined names
+    "no-unreachable": "warn",
     "no-useless-escape": "off",
   },
 }, {

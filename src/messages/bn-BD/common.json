@@ -173,5 +173,22 @@
   "crop-fixes-nitrogen-after-a-depleting-cereal": "ক্ষয়কারী শস্য বছরের পর {crop} নাইট্রোজেন স্থিতিকরণ করে মাটির উর্বরতা ফেরায়।",
   "crop-rotates-away-from-the-previous-family-a": "{crop} আগের পরিবার থেকে সরিয়ে চাষ করা হয় এবং আগের ডাল ফসলের অবশিষ্ট নাইট্রোজেন ব্যবহার করে।",
   "ndvi-modis-date": "NDVI · MODIS {date}",
-  "click-map-to-place-field-pin": "ক্ষেতের অবস্থান চিহ্নিত করতে মানচিত্রে ক্লিক করুন"
+  "click-map-to-place-field-pin": "ক্ষেতের অবস্থান চিহ্নিত করতে মানচিত্রে ক্লিক করুন",
+  "data-unavailable": "তথ্য পাওয়া যায়নি",
+  "topography-unavailable-note": "এই অবস্থানের উচ্চতার তথ্য পাওয়া যায়নি, তাই ভূমির ঢাল ও পানি নিষ্কাশন হিসাবে ধরা হয়নি।",
+  "ecostress-unavailable-note": "এই অবস্থানের বাষ্পীভবন চাপ হিসাব করা যায়নি।",
+  "switch-to-dark-theme": "গাঢ় থিমে পরিবর্তন করুন",
+  "switch-to-light-theme": "হালকা থিমে পরিবর্তন করুন",
+  "chash-orbit": "চাষ অরবিট",
+  "welcome-find-farm": "আপনার খামার খুঁজুন",
+  "welcome-find-farm-body": "কোনো জায়গা খুঁজুন, স্থানাঙ্ক লিখুন, অথবা ফোনের GPS ব্যবহার করুন।",
+  "welcome-outline-field": "আপনার ক্ষেতের সীমানা আঁকুন",
+  "welcome-outline-field-body": "ক্ষেতের আয়তন মাপতে স্যাটেলাইট মানচিত্রে ক্ষেতের প্রতিটি কোণে ক্লিক করুন।",
+  "welcome-get-plan": "আপনার পরিকল্পনা নিন",
+  "welcome-get-plan-body": "NASA তথ্য থেকে ফসলের ক্রম, ৪ বছরের পর্যায়ক্রম এবং তাপ ও খরার ঝুঁকি দেখুন।",
+  "send": "পাঠান",
+  "ranked-crops-and-fit-scores": "ফসলের ক্রম ও উপযোগিতা স্কোর",
+  "four-year-rotation-plan": "৪ বছরের পর্যায়ক্রম পরিকল্পনা",
+  "field-verdict": "ক্ষেতের সিদ্ধান্ত",
+  "in-m-months": "{m} মাস পরে"
 }
