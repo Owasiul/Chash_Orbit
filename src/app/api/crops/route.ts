@@ -3,6 +3,10 @@ import { db } from '@/lib/db';
 import { seedCrops, CROP_LIBRARY, ONBOARDING_CROP_OPTIONS } from '@/lib/crops';
 import { FAO_CROPS, searchFaoCrops, type CropCategory } from '@/lib/crop-dataset';
 import { resolveCrop } from '@/lib/crops/resolver';
+import { createRateLimiter, clientIp, tooManyRequests } from '@/lib/rate-limit';
+
+const customCropLimiter = createRateLimiter({ limit: 20, windowMs: 60 * 1000 });
+const MAX_CROP_NAME_LENGTH = 80;
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -35,17 +39,21 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  if (!customCropLimiter.check(clientIp(req))) return tooManyRequests();
   try {
     const body = await req.json();
-    const cropName = body?.name?.trim();
+    const cropName = typeof body?.name === 'string' ? body.name.trim() : '';
 
     if (!cropName) {
       return NextResponse.json({ error: 'Crop name is required' }, { status: 400 });
     }
+    if (cropName.length > MAX_CROP_NAME_LENGTH) {
+      return NextResponse.json({ error: `Crop name must be at most ${MAX_CROP_NAME_LENGTH} characters` }, { status: 400 });
+    }
 
     const resolved = await resolveCrop(cropName);
 
-    // Optionally persist into SQLite database
+    // Best-effort persist into the PostgreSQL crop table
     try {
       await db.crop.upsert({
         where: { name: resolved.name },

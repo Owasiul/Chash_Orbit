@@ -7,13 +7,13 @@ import {
   degreesToAspect,
   classifyDrainage,
   calculateSlopeAndAspect,
-  demoTopography,
+  fetchTopographyProfile,
 } from '@/lib/nasa/srtm';
 import {
   calculateVpdKpa,
   deriveEcostressMetrics,
   classifyEcostressStress,
-  demoEcostress,
+  fetchEcostressAnalysis,
 } from '@/lib/nasa/ecostress';
 import { computeRisks } from '@/lib/decision/engine';
 
@@ -79,13 +79,8 @@ describe('SRTM Topography — Classification and Math', () => {
     assert.equal(aspectDeg, 180); // Rising to the N -> faces South
   });
 
-  it('generates plausible demo topography bounded properly', () => {
-    const demo = demoTopography(23.8103, 90.4125);
-    assert.ok(demo.elevationM > 0, 'Elevation should be positive');
-    assert.ok(demo.maxElevationM >= demo.minElevationM, 'Max elev should >= min elev');
-    assert.ok(demo.reliefM >= 0, 'Relief should be non-negative');
-    assert.ok(demo.slopeDeg >= 0 && demo.slopeDeg <= 60, 'Slope should be bounded');
-    assert.equal(demo.source, 'DEMO');
+  it('returns null instead of synthetic terrain for invalid coordinates', async () => {
+    assert.equal(await fetchTopographyProfile(Number.NaN, 90.4), null);
   });
 });
 
@@ -129,12 +124,8 @@ describe('ECOSTRESS — Evaporative Stress & Thermal Anomaly', () => {
     assert.equal(classifyEcostressStress(metrics.esi), 'severe-stress');
   });
 
-  it('generates consistent demo ECOSTRESS telemetry', () => {
-    const demo = demoEcostress(23.8103, 90.4125);
-    assert.ok(demo.esi >= 0 && demo.esi <= 1.0, 'ESI must be 0-1');
-    assert.ok(Number.isFinite(demo.lstC), 'LST must be finite');
-    assert.ok(demo.waterUseEfficiency > 0, 'WUE must be positive');
-    assert.equal(demo.source, 'DEMO');
+  it('returns null instead of synthetic telemetry for invalid coordinates', async () => {
+    assert.equal(await fetchEcostressAnalysis(23.8, Number.NaN), null);
   });
 });
 

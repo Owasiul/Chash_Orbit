@@ -429,7 +429,9 @@ export function PolygonMap({
       setWebglError(err?.message || 'WebGL2 hardware acceleration is required to display 3D map');
       return;
     }
-  }, []); // Run once on mount
+    // Map init must run once on mount; later prop changes are handled by the effects below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Fly to location when latitude, longitude, or zoom props change
   React.useEffect(() => {

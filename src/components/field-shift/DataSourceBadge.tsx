@@ -6,7 +6,7 @@ import { useTranslation } from '@/lib/locale';
 // 'derived' = computed from a NASA source via a model (e.g. soil moisture
 // derived from POWER precipitation + water-balance). This is distinct from
 // 'demo' (no NASA source at all) and from 'live' (directly measured by NASA).
-export type DataSource = 'live' | 'cached' | 'demo' | 'derived';
+export type DataSource = 'live' | 'cached' | 'demo' | 'derived' | 'unavailable';
 
 const STYLES: Record<DataSource, { label: string; dot: string; text: string; bg: string }> = {
   live: {
@@ -26,6 +26,12 @@ const STYLES: Record<DataSource, { label: string; dot: string; text: string; bg:
     dot: 'bg-sky-400 shadow-[0_0_8px_2px_rgba(56,189,248,0.5)]',
     text: 'text-sky-300',
     bg: 'bg-sky-500/10 border-sky-500/30',
+  },
+  unavailable: {
+    label: 'DATA UNAVAILABLE',
+    dot: 'bg-stone-500',
+    text: 'text-stone-400',
+    bg: 'bg-stone-500/10 border-stone-500/30',
   },
   demo: {
     label: 'DEMO DATA',

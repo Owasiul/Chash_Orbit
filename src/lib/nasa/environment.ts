@@ -16,8 +16,8 @@ import {
 } from "./modis";
 import { getCached, setCached, CACHE_TTL, type CacheKey } from "./cache";
 import { fetchPowerExtras, type PowerExtras } from "./power-extras";
-import { fetchTopographyProfile, demoTopography, type TopographyAnalysis } from "./srtm";
-import { fetchEcostressAnalysis, demoEcostress, type EcostressAnalysis } from "./ecostress";
+import { fetchTopographyProfile, type TopographyAnalysis } from "./srtm";
+import { fetchEcostressAnalysis, type EcostressAnalysis } from "./ecostress";
 
 export type DataSource = "live" | "cached" | "demo";
 
@@ -73,7 +73,7 @@ export async function fetchEnvironment(
   // MODIS NDVI runs alongside POWER; it never throws and resolves to null if
   // it can't answer within its time budget.
   const modisJob = getModisNdvi(latitude, longitude);
-  const topographyJob = fetchTopographyProfile(latitude, longitude, polygon).catch(() => demoTopography(latitude, longitude));
+  const topographyJob = fetchTopographyProfile(latitude, longitude, polygon).catch(() => null);
 
   let power: PowerAnalysis;
   let cacheHit = false;
@@ -180,7 +180,7 @@ export async function fetchEnvironment(
           } (root-zone soil wetness from POWER GWETROOT)`,
     rawPower: power,
     extras,
-    topography,
+    topography: topography ?? undefined,
     ecostress: ecostress ?? undefined,
   };
 }

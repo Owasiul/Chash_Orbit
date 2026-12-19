@@ -198,7 +198,7 @@ function BentoCard({
 }: {
   title: string;
   icon: React.ReactNode;
-  source: "live" | "cached" | "demo" | "derived";
+  source: "live" | "cached" | "demo" | "derived" | "unavailable";
   attribution: string;
   children?: React.ReactNode;
   big: string;
@@ -900,10 +900,24 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
       {/* ── High-Resolution Satellite Precision: SRTM Topography & ECOSTRESS ── */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {/* Topography & Elevation (NASA SRTM) */}
+        {!environment.topography ? (
+          <BentoCard
+            title="Topography & Elevation"
+            attribution="NASA SRTM 30m DEM"
+            source="unavailable"
+            icon={<Mountain />}
+            big="—"
+            bigUnit="m ASL"
+            tone="cyan"
+            delay={0.2}
+          >
+            <p className="text-xs text-stone-400">{t("Elevation data could not be retrieved for this location, so terrain and drainage are not scored.")}</p>
+          </BentoCard>
+        ) : (
         <BentoCard
           title="Topography & Elevation"
           attribution="NASA SRTM 30m DEM"
-          source={environment.topography?.source === "DEMO" ? "demo" : "live"}
+          source={environment.topography.status === "cached" ? "cached" : "live"}
           icon={<Mountain />}
           big={number(environment.topography?.elevationM ?? 0)}
           bigUnit="m ASL"
@@ -942,12 +956,27 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
             <span className="capitalize">{t(environment.topography?.terrainRoughness ?? "smooth")} terrain</span>
           </div>
         </BentoCard>
+        )}
 
         {/* Evaporative Stress & Thermal (NASA ECOSTRESS) */}
+        {!environment.ecostress ? (
+          <BentoCard
+            title="Evaporative Stress (ESI)"
+            attribution="NASA ECOSTRESS 70m TIR"
+            source="unavailable"
+            icon={<Flame />}
+            big="—"
+            bigUnit="ESI (0-1)"
+            tone="amber"
+            delay={0.25}
+          >
+            <p className="text-xs text-stone-400">{t("Evaporative stress could not be computed for this location.")}</p>
+          </BentoCard>
+        ) : (
         <BentoCard
           title="Evaporative Stress (ESI)"
           attribution="NASA ECOSTRESS 70m TIR"
-          source={environment.ecostress?.source === "NASA_ECOSTRESS" ? "live" : environment.ecostress?.source === "DEMO" ? "demo" : "derived"}
+          source={environment.ecostress.source === "NASA_ECOSTRESS" ? "live" : "derived"}
           icon={<Flame />}
           big={number(environment.ecostress?.esi ?? 0.8)}
           bigUnit="ESI (0-1)"
@@ -987,6 +1016,7 @@ export function SignalsPanel({ analysis }: { analysis: FullAnalysis }) {
             <span>{environment.ecostress?.sceneId ? "ISS Overpass" : "PT-JPL Model"}</span>
           </div>
         </BentoCard>
+        )}
       </div>
 
       {/* ── Soil condition rail ──────────────────────────────────────────── */}

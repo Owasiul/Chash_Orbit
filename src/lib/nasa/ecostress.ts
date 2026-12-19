@@ -23,7 +23,7 @@ export interface EcostressAnalysis {
   dayNight: "DAY" | "NIGHT" | "UNKNOWN";
   orbitNumber?: string | null;
   browseUrl?: string | null;          // Direct NASA LP DAAC browse image URL
-  source: "NASA_ECOSTRESS" | "DERIVED" | "DEMO";
+  source: "NASA_ECOSTRESS" | "DERIVED";
   status: "live" | "cached" | "fallback" | "unavailable";
   attribution: string;
   resolution: string;
@@ -100,34 +100,6 @@ export function deriveEcostressMetrics(
   return { esi, lstC, thermalAnomalyC, wue };
 }
 
-/** Deterministic demo telemetry when offline */
-export function demoEcostress(latitude: number, longitude: number, airTempC = 27): EcostressAnalysis {
-  const hash = Math.abs(Math.sin(latitude * 19.123 + longitude * 43.456) * 12345.67);
-  const fract = hash - Math.floor(hash);
-  const esi = round2(0.35 + fract * 0.55);
-  const stressLevel = classifyEcostressStress(esi);
-  const thermalAnomalyC = round1((1.0 - esi) * 5.5 - 2.0);
-  const lstC = round1(airTempC + thermalAnomalyC);
-  const wue = round2(1.2 + fract * 1.5);
-
-  return {
-    esi,
-    stressLevel,
-    lstC,
-    thermalAnomalyC,
-    waterUseEfficiency: wue,
-    sceneId: "ECOv002_DEMO_SCENE",
-    acquisitionDate: new Date(Date.now() - 4 * 86400000).toISOString(),
-    dayNight: "DAY",
-    orbitNumber: "46745",
-    browseUrl: null,
-    source: "DEMO",
-    status: "unavailable",
-    attribution: "Demo ECOSTRESS estimates (NASA ISS telemetry offline).",
-    resolution: "70 m (NASA ECOSTRESS TIR)",
-  };
-}
-
 interface CmrGranule {
   title?: string;
   time_start?: string;
@@ -175,9 +147,9 @@ export async function fetchEcostressAnalysis(
   longitude: number,
   power?: PowerAnalysis | null,
   soilMoisture?: SoilMoistureAnalysis | null,
-): Promise<EcostressAnalysis> {
+): Promise<EcostressAnalysis | null> {
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-    return demoEcostress(23.8, 90.4);
+    return null;
   }
 
   const cacheKey: CacheKey = {

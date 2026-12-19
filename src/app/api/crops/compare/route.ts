@@ -8,8 +8,12 @@ import {
 import { getCropByName, inferSoilType, type IrrigationType, type SoilType } from '@/lib/crops';
 import { resolveCrop } from '@/lib/crops/resolver';
 import { faoToLegacyCropSpec } from '@/lib/crop-dataset';
+import { createRateLimiter, clientIp, tooManyRequests } from '@/lib/rate-limit';
+
+const compareLimiter = createRateLimiter({ limit: 10, windowMs: 60 * 1000 });
 
 export async function POST(req: Request) {
+  if (!compareLimiter.check(clientIp(req))) return tooManyRequests();
   try {
     const body = await req.json();
     const {
@@ -26,6 +30,12 @@ export async function POST(req: Request) {
 
     if (!Array.isArray(cropNames) || cropNames.length === 0) {
       return NextResponse.json({ error: 'cropNames must be a non-empty array' }, { status: 400 });
+    }
+    if (cropNames.length > 10 || !cropNames.every((n: unknown) => typeof n === 'string' && n.length <= 80)) {
+      return NextResponse.json({ error: 'cropNames must be at most 10 names of up to 80 characters' }, { status: 400 });
+    }
+    if (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude) || Math.abs(longitude) > 180) {
+      return NextResponse.json({ error: 'Latitude must be within ±90 and longitude within ±180' }, { status: 400 });
     }
 
     const soilType: SoilType = rawSoil === 'unknown' ? inferSoilType(latitude, longitude) : (rawSoil as SoilType);

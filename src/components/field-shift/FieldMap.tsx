@@ -40,9 +40,12 @@ function PinPicker({ onPick }: { onPick?: (point: { latitude: number; longitude:
 /** Automatically re-centers the map when latitude/longitude/zoom props change */
 function MapController({ center, zoom }: { center: [number, number]; zoom: number }) {
   const map = useMap();
+  // Depend on the numbers, not the array: a new [lat, lng] array each render
+  // would otherwise re-center the map on every render.
+  const [lat, lng] = center;
   React.useEffect(() => {
-    map.setView(center, zoom, { animate: true });
-  }, [map, center[0], center[1], zoom]);
+    map.setView([lat, lng], zoom, { animate: true });
+  }, [map, lat, lng, zoom]);
   return null;
 }
 

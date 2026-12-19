@@ -40,6 +40,12 @@ export default function AnalysisSession() {
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      // Mirrors the server limit in src/app/api/analyze/route.ts.
+      if (file.size > 8 * 1024 * 1024) {
+        alert("This image is larger than 8 MB. Please choose a smaller photo.");
+        e.target.value = "";
+        return;
+      }
       const reader = new FileReader();
       reader.onloadend = () => {
         setImagePreview(reader.result as string);

@@ -449,7 +449,7 @@ These improvements will strengthen the reliability and geographical relevance of
 
 - Node.js 20.9 or newer.
 - npm 10 or newer.
-- PostgreSQL database (Neon recommended).
+- PostgreSQL database: Neon in production, or the bundled `docker-compose.yml` locally.
 
 ### Clone the Repository
 
@@ -475,9 +475,16 @@ The Gemini API key is optional. The application can use its deterministic decisi
 
 ### Initialize the Database
 
+For a local database, start the bundled PostgreSQL container and point `DATABASE_URL` at it:
+
 ```bash
+docker compose up -d
+# in .env:
+# DATABASE_URL="postgresql://chash:chash@localhost:5432/chash_orbit?sslmode=disable"
 npm run db:push
 ```
+
+The schema is PostgreSQL only; a SQLite `file:` URL will not work. If the database can't be reached, the server logs a warning at startup and runs without caching or saving farms.
 
 ### Run the Development Server
 

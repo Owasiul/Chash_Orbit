@@ -172,5 +172,8 @@
   "crop-fixes-nitrogen-after-a-depleting-cereal": "{crop} fixes nitrogen after a depleting cereal year, rebuilding soil fertility.",
   "crop-rotates-away-from-the-previous-family-a": "{crop} rotates away from the previous family and uses residual nitrogen from the prior legume year.",
   "ndvi-modis-date": "NDVI · MODIS {date}",
-  "click-map-to-place-field-pin": "Click map to place field pin"
+  "click-map-to-place-field-pin": "Click map to place field pin",
+  "data-unavailable": "DATA UNAVAILABLE",
+  "topography-unavailable-note": "Elevation data could not be retrieved for this location, so terrain and drainage are not scored.",
+  "ecostress-unavailable-note": "Evaporative stress could not be computed for this location."
 }
